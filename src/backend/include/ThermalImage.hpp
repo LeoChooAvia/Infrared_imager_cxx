@@ -10,16 +10,10 @@ namespace LeoChoo
     inline constexpr uint32_t WIDTH = 32;
     inline constexpr uint32_t HEIGHT = 24;
 
-
-    class ThermalImage
+    // базовый класс для двумерной матрицы изображения
+    struct ImageBase 
     {
         public:
-            ThermalImage(const std::string& path_to_csv)
-            {
-                if(!readFromFile(path_to_csv))
-                    throw std::runtime_error("Incorrect file path: " + path_to_csv);
-            }
-
             const uint32_t width = WIDTH;
             const uint32_t height = HEIGHT;
 
@@ -30,6 +24,23 @@ namespace LeoChoo
             const float* operator[](uint32_t i) const 
             { 
                 return arr_[i]; 
+            }
+
+        protected:
+            float arr_[HEIGHT][WIDTH] {};
+        
+        private:
+            
+    };
+
+    // Реализует функционал ввода из .csv
+    struct RawImage : public ImageBase
+    {
+        public:
+            RawImage(const std::string& path_to_csv)
+            {
+                if(!readFromFile(path_to_csv))
+                    throw std::runtime_error("Incorrect file path: " + path_to_csv);
             }
 
             bool readFromFile(const std::string& path_to_csv)
@@ -64,8 +75,33 @@ namespace LeoChoo
             }
 
         protected:
-            float arr_[HEIGHT][WIDTH] {};
+
+        private:
+            
+    };
+
+    // нормализованное изображени
+    struct NormalizedImage : public ImageBase
+    {
+
     };
 
 
+    class TerminalGraphic : public ImageBase
+    {
+
+    };
+
+    // класс - оркестратор для всех остальных классов
+    class ThermalImage : public ImageBase
+    {
+        public:
+
+        protected:
+            RawImage rawImage_{};
+            NormalizedImage normalizedImage_{};
+
+        private:
+
+    };
 } // namespace LeoChoo
