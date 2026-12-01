@@ -185,15 +185,53 @@ namespace LeoChoo
                 }
             }
 
-
-            void print(std::ostream& os)
+            // Выводит в палитре ASCII
+            void prinASCII(std::ostream& os)
             {
+                for(size_t i = 0; i < normalizedImage_.height; i++)
+                {
+                    for(size_t j = 0; j < normalizedImage_.width; j++)
+                    {
+                        std::size_t idx = toIndex(1.0 - normalizedImage_.arr_[i][j], paletteASCII_.size() - 1);
+                        std::cout << paletteASCII_[idx] << " ";
+                    }
+                    os << std::endl;
+                }
+            }
 
+            // Выводит в палитре UNICODE
+            void printUNICODE(std::ostream& os)
+            {
+                for(size_t i = 0; i < normalizedImage_.height; i++)
+                {
+                    for(size_t j = 0; j < normalizedImage_.width; j++)
+                    {
+                        std::size_t idx = toIndex(1.0 - normalizedImage_.arr_[i][j], paletteUNICODE_.size() - 1);
+                        std::cout << paletteUNICODE_[idx];
+                    }
+                    os << std::endl;
+                }
             }
 
         protected:
             RawImage rawImage_;
             NormalizedImage normalizedImage_;
+
+            std::string paletteASCII_ =
+                " .'`^\""
+                ",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+
+            std::string paletteUNICODE_ = " ░▒▓█";
+
+
+            // value ∈ [0.0, 1.0]  →  index ∈ [0, n]
+            // n — максимальный индекс (обычно palette.size() - 1)
+            inline std::size_t toIndex(float value, std::size_t n) {
+                if (n == 0) return 0;
+                const float v = std::clamp(value, 0.0f, 1.0f);
+                const auto idx = static_cast<std::size_t>(std::lround(v * static_cast<float>(n)));
+                return std::min(idx, n); // страховка от погрешности float
+            }
 
         private:
 

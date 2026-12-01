@@ -11,7 +11,8 @@ int main(/*args*/) try
     NormalizedImage normalized_image{raw_image};
     TerminalGraphic terminal_graphic{raw_image, normalized_image};
 
-    terminal_graphic.printNormalized(std::cout);
+    // terminal_graphic.printNormalized(std::cout);
+    terminal_graphic.prinASCII(std::cout);
 
 }
 
