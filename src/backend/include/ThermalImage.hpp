@@ -5,6 +5,8 @@
 #include <fstream>
 #include <stdexcept>
 #include <iostream>
+#include <algorithm>
+#include <iomanip>
 
 namespace LeoChoo
 {
@@ -105,18 +107,28 @@ namespace LeoChoo
                 minTemperature_ = min_temperature;
 
                 float a = 0.0, b = 1.0;
+                const float range = maxTemperature_ - minTemperature_;
 
                 for(size_t i = 0; i < raw_image.height; i++)
                     for(size_t j = 0; j < raw_image.width; j++)
                     {
-                        arr_[i][j] = a + ( (raw_image.arr_[i][j] - minTemperature_)*(b - a) ) / (maxTemperature_ - minTemperature_);
+                        if (range <= 0.0f)
+                            arr_[i][j] = 0.0f;
+                        else
+                            arr_[i][j] = a + ( (raw_image.arr_[i][j] - minTemperature_)*(b - a) ) / range;
                     }
             }
 
             void normalize(const RawImage& raw_image)
             {
-                maxTemperature_ = **std::max_element(std::begin(raw_image.arr_), std::end(raw_image.arr_));
-                minTemperature_ = **std::min_element(std::begin(raw_image.arr_), std::end(raw_image.arr_));
+                maxTemperature_ = raw_image.arr_[0][0];
+                minTemperature_ = raw_image.arr_[0][0];
+                for(size_t i = 0; i < raw_image.height; i++)
+                    for(size_t j = 0; j < raw_image.width; j++)
+                    {
+                        maxTemperature_ = std::max(maxTemperature_, raw_image.arr_[i][j]);
+                        minTemperature_ = std::min(minTemperature_, raw_image.arr_[i][j]);
+                    }
 
                 normalize(raw_image, minTemperature_, maxTemperature_);
             }
