@@ -4,6 +4,7 @@
 #include <string>
 #include <fstream>
 #include <stdexcept>
+#include <iostream>
 
 namespace LeoChoo
 {
@@ -26,8 +27,10 @@ namespace LeoChoo
                 return arr_[i]; 
             }
 
-        protected:
             float arr_[HEIGHT][WIDTH] {};
+
+        protected:
+            
         
         private:
             
@@ -83,23 +86,80 @@ namespace LeoChoo
     // нормализованное изображени
     struct NormalizedImage : public ImageBase
     {
+        public:
+            NormalizedImage (const RawImage& raw_image, float min_temperature, float max_temperature) 
+            : minTemperature_{min_temperature}, maxTemperature_{max_temperature}
+            {
+                normalize(raw_image, min_temperature, max_temperature);
+            }
 
-    };
+            // автоопределение границ температуры
+            NormalizedImage (const RawImage& raw_image)
+            {
+                normalize(raw_image);
+            }
+
+            void normalize(const RawImage& raw_image, float min_temperature, float max_temperature)
+            {
+                maxTemperature_ = max_temperature;
+                minTemperature_ = min_temperature;
+
+                float a = 0.0, b = 1.0;
+
+                for(size_t i = 0; i < raw_image.height; i++)
+                    for(size_t j = 0; j < raw_image.width; j++)
+                    {
+                        arr_[i][j] = a + ( (raw_image.arr_[i][j] - minTemperature_)*(b - a) ) / (maxTemperature_ - minTemperature_);
+                    }
+            }
+
+            void normalize(const RawImage& raw_image)
+            {
+                maxTemperature_ = **std::max_element(std::begin(raw_image.arr_), std::end(raw_image.arr_));
+                minTemperature_ = **std::min_element(std::begin(raw_image.arr_), std::end(raw_image.arr_));
+
+                normalize(raw_image, minTemperature_, maxTemperature_);
+            }
+        
+        protected:
+            float minTemperature_{}, maxTemperature_{};
 
 
-    class TerminalGraphic : public ImageBase
-    {
+        private:
 
     };
 
     // класс - оркестратор для всех остальных классов
-    class ThermalImage : public ImageBase
+    class ThermalImage
+    {
+
+    };
+
+    // Класс длы вывода картинки в консось
+    class TerminalGraphic
     {
         public:
+            TerminalGraphic(const RawImage& raw_image, const NormalizedImage& normalized_image)
+            : rawImage_{raw_image}, normalizedImage_{normalized_image}
+            {}
+
+            void print(std::ostream& os, uint8_t precision = 2)
+            {
+                os << std::fixed << std::setprecision(precision);
+
+                for(size_t i = 0; i < normalizedImage_.height; i++)
+                {
+                    for(size_t j = 0; j < normalizedImage_.width; j++)
+                    {
+                        os << normalizedImage_.arr_[i][j] << "\t";
+                    }
+                    os << std::endl;
+                }
+            }
 
         protected:
-            RawImage rawImage_{};
-            NormalizedImage normalizedImage_{};
+            RawImage rawImage_;
+            NormalizedImage normalizedImage_;
 
         private:
 

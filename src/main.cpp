@@ -1,13 +1,17 @@
 #include <iostream>
 
-#include "Parser.hpp"
+#include "ThermalImage.hpp"
+
+using namespace LeoChoo;
 
 int main(/*args*/) try
 {
 
-    LeoChoo::ThermalImage image("../test_csvs/00001.CSV");
+    LeoChoo::RawImage raw_image("../test_csvs/00001.CSV");
+    NormalizedImage normalized_image{raw_image};
+    TerminalGraphic terminal_graphic{raw_image, normalized_image};
 
-
+    terminal_graphic.print(std::cout);
 }
 
 catch(const std::exception& e)
