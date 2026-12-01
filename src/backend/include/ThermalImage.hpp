@@ -155,7 +155,8 @@ namespace LeoChoo
             : rawImage_{raw_image}, normalizedImage_{normalized_image}
             {}
 
-            void print(std::ostream& os, uint8_t precision = 2)
+            // Выводит нормализованyю матрицу с точность до precision знаком после запятой
+            void printNormalized(std::ostream& os, uint8_t precision = 2)
             {
                 os << std::fixed << std::setprecision(precision);
 
@@ -167,6 +168,27 @@ namespace LeoChoo
                     }
                     os << std::endl;
                 }
+            }
+
+            // Выводит сырую матрицу с точность до precision знаком после запятой
+            void printRaw(std::ostream& os, uint8_t precision = 2)
+            {
+                os << std::fixed << std::setprecision(precision);
+
+                for(size_t i = 0; i < rawImage_.height; i++)
+                {
+                    for(size_t j = 0; j < rawImage_.width; j++)
+                    {
+                        os << rawImage_.arr_[i][j] << "\t";
+                    }
+                    os << std::endl;
+                }
+            }
+
+
+            void print(std::ostream& os)
+            {
+
             }
 
         protected:
