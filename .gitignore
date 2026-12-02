@@ -1,0 +1,23 @@
+# build
+build/
+build_*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+
+# binaries
+*.exe
+*.o
+*.obj
+*.dll
+*.a
+*.lib
+
+# generated
+new.png
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
