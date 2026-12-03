@@ -16,7 +16,7 @@ namespace LeoChoo
     class InterpolationBase
     {
         public:
-            InterpolationBase() = delete;
+            InterpolationBase() = default;
 
             const uint32_t interpolation_width = INTERPOLATION_WIDTH;
             const uint32_t interpolation_height = INTERPOLATION_HEIGHT;
@@ -85,6 +85,31 @@ namespace LeoChoo
             float normalized_arr_[INTERPOLATION_HEIGHT][INTERPOLATION_WIDTH] {};
 
         private:
+
+    };
+
+    // Добавить описание
+    class InterpolatedImage : public virtual InterpolatedRawImage, public virtual InterpolatedNormalizedImage
+    {
+        public:
+
+            void interpolateRawImage()
+            {
+
+            }
+
+            void interpolateNormalizedImage()
+            {
+                
+            }
+            const uint8_t (&image_buf)[INTERPOLATION_HEIGHT][INTERPOLATION_WIDTH] = image_buffer_;
+
+        protected:
+            uint8_t image_buffer_[INTERPOLATION_HEIGHT][INTERPOLATION_WIDTH]{};
+
+
+        private:
+
 
     };
 

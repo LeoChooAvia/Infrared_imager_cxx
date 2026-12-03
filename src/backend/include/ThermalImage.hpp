@@ -7,13 +7,15 @@
 namespace LeoChoo
 {
     // класс - оркестратор для всех остальных классов
-    class ThermalImage : public virtual TerminalGraphic
+    class ThermalImage : public virtual TerminalGraphic, public virtual InterpolatedImage
     {
         public:
             explicit ThermalImage(const std::string& path_to_csv)
             {
                 readFromFile(path_to_csv);
                 normalize();
+                
+
             }
 
         protected:
