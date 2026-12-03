@@ -24,7 +24,8 @@ add_compile_options(-Wall -Wextra -Wpedantic)
 
 add_executable(${TARGET} ${SOURCES} ${HEADERS})
 
+# Убрать ведь есть glob
 target_include_directories(${TARGET} PRIVATE
-    src/backend/include
-    src/frontend/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/backend/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/frontend/include
 )
