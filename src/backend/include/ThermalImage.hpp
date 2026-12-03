@@ -8,6 +8,9 @@
 #include <algorithm>
 #include <iomanip>
 
+// Укороченная палитра из 5 символов 
+// #define LEOCHOO_ASCII_SHORT
+
 namespace LeoChoo
 {
     inline constexpr uint32_t WIDTH = 32;
@@ -115,7 +118,7 @@ namespace LeoChoo
                         if (range <= 0.0f)
                             arr_[i][j] = 0.0f;
                         else
-                            arr_[i][j] = a + ( (raw_image.arr_[i][j] - minTemperature_)*(b - a) ) / range;
+                            arr_[i][j] = std::clamp(a + ( (raw_image.arr_[i][j] - minTemperature_)*(b - a) ) / range, a, b);
                     }
             }
 
@@ -186,14 +189,14 @@ namespace LeoChoo
             }
 
             // Выводит в палитре ASCII
-            void prinASCII(std::ostream& os)
+            void printASCII(std::ostream& os)
             {
                 for(size_t i = 0; i < normalizedImage_.height; i++)
                 {
                     for(size_t j = 0; j < normalizedImage_.width; j++)
                     {
                         std::size_t idx = toIndex(1.0 - normalizedImage_.arr_[i][j], paletteASCII_.size() - 1);
-                        std::cout << paletteASCII_[idx] << " ";
+                        os << paletteASCII_[idx] << paletteASCII_[idx];
                     }
                     os << std::endl;
                 }
@@ -207,7 +210,7 @@ namespace LeoChoo
                     for(size_t j = 0; j < normalizedImage_.width; j++)
                     {
                         std::size_t idx = toIndex(1.0 - normalizedImage_.arr_[i][j], paletteUNICODE_.size() - 1);
-                        std::cout << paletteUNICODE_[idx];
+                        os << paletteUNICODE_[idx] << paletteUNICODE_[idx];
                     }
                     os << std::endl;
                 }
@@ -217,16 +220,22 @@ namespace LeoChoo
             RawImage rawImage_;
             NormalizedImage normalizedImage_;
 
-            std::string paletteASCII_ =
-                " .'`^\""
-                ",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+            #ifndef LEOCHOO_ASCII_SHORT
+                std::string paletteASCII_ =
+                    " .'`^\""
+                    ",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+            #endif
+
+            #ifdef LEOCHOO_ASCII_SHORT
+                std::string paletteASCII_ = ".-=+*#";
+            #endif
 
             std::string paletteUNICODE_ = " ░▒▓█";
 
 
             // value ∈ [0.0, 1.0]  →  index ∈ [0, n]
             // n — максимальный индекс (обычно palette.size() - 1)
-            inline std::size_t toIndex(float value, std::size_t n) {
+            std::size_t toIndex(float value, std::size_t n) {
                 if (n == 0) return 0;
                 const float v = std::clamp(value, 0.0f, 1.0f);
                 const auto idx = static_cast<std::size_t>(std::lround(v * static_cast<float>(n)));
