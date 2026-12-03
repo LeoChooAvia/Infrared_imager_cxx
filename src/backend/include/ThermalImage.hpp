@@ -14,8 +14,10 @@ namespace LeoChoo
             {
                 readFromFile(path_to_csv);
                 normalize();
-                
 
+                interpolateNormalizedImage();
+                interpolateRawImage();
+                interpolateImage();
             }
 
         protected:

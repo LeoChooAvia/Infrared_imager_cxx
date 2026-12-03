@@ -87,11 +87,13 @@ namespace LeoChoo
         private:
 
     };
+    
 
     // Добавить описание
     class InterpolatedImage : public virtual InterpolatedRawImage, public virtual InterpolatedNormalizedImage
     {
         public:
+            ~InterpolatedImage() { delete[] image_buffer_; }
 
             void interpolateRawImage()
             {
@@ -102,11 +104,27 @@ namespace LeoChoo
             {
                 
             }
-            const uint8_t (&image_buf)[INTERPOLATION_HEIGHT][INTERPOLATION_WIDTH] = image_buffer_;
+
+            void interpolateImage()
+            {
+
+            }
+
+            void setInterpolationMethod(InterpolationMethods method)
+            {
+
+            }
+
+            InterpolationMethods getInterpolationMethod()
+            {
+                
+            }
+
+            const uint8_t* const image_buf = image_buffer_;
 
         protected:
-            uint8_t image_buffer_[INTERPOLATION_HEIGHT][INTERPOLATION_WIDTH]{};
-
+            uint8_t* image_buffer_ = new uint8_t [INTERPOLATION_HEIGHT * INTERPOLATION_WIDTH]{}; // буфер в формате fltk
+            InterpolationMethods interpolation_method_{InterpolationMethods::NEAREST};
 
         private:
 

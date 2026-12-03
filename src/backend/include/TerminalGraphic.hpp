@@ -1,95 +1,89 @@
 #pragma once
 
-/*
-Перенести соотв. класс сюда
-*/
+#include "Image.hpp"
+
+#include <iostream>
+#include <string>
+
 namespace LeoChoo
 {
-    // Класс длы вывода картинки в консось
+    /**
+     * @class TerminalGraphic
+     * @brief Renders the thermal image as text in a terminal stream.
+     *
+     * Inherits the raw matrix (@c raw_arr_) from RawImage and the normalized
+     * matrix (@c normalized_arr_) from NormalizedImage via virtual inheritance,
+     * so a single instance holds both representations of the same 24x32 frame.
+     *
+     * This class is a view layer: it does not read files or normalize data
+     * itself; the data must already be populated by the time the print methods
+     * are called. All print methods are non-modifying.
+     */
     class TerminalGraphic : public virtual NormalizedImage, public virtual RawImage
     {
         public:
+            /// Constructs an empty TerminalGraphic. Data is filled later.
             TerminalGraphic() = default;
 
-            // Выводит нормализованyю матрицу с точность до precision знаком после запятой
-            void printNormalizedMatrix(std::ostream& os = std::cout, uint8_t precision = 2)
-            {
-                os << std::fixed << std::setprecision(precision);
+            /**
+             * @brief Prints the normalized matrix (values in [0, 1]) to @p os.
+             * @param os Stream to write to (default: std::cout).
+             * @param precision Number of digits after the decimal point (default: 2).
+             * @pre normalized_arr_ is populated.
+             */
+            void printNormalizedMatrix(std::ostream& os = std::cout, uint8_t precision = 2);
 
-                for(size_t i = 0; i < RAW_HEIGHT; i++)
-                {
-                    for(size_t j = 0; j < RAW_WIDTH; j++)
-                    {
-                        os << normalized_arr_[i][j] << "\t";
-                    }
-                    os << std::endl;
-                }
-            }
+            /**
+             * @brief Prints the raw matrix (temperatures) to @p os.
+             * @param os Stream to write to (default: std::cout).
+             * @param precision Number of digits after the decimal point (default: 2).
+             * @pre raw_arr_ is populated.
+             */
+            void printRawMatrix(std::ostream& os = std::cout, uint8_t precision = 2);
 
-            // Выводит сырую матрицу с точность до precision знаков после запятой
-            void printRawMatrix(std::ostream& os = std::cout, uint8_t precision = 2)
-            {
-                os << std::fixed << std::setprecision(precision);
+            /**
+             * @brief Prints the normalized matrix as ASCII art.
+             *
+             * Each cell is drawn as a duplicated glyph from palette_ASCII_,
+             * chosen so that cold (low temperature) is a light glyph and hot
+             * (high temperature) a dense one. The value is inverted
+             * (1.0 - normalized) before lookup because the ASCII palette is
+             * dense at the low end.
+             * @param os Stream to write to (default: std::cout).
+             * @pre normalized_arr_ is populated.
+             */
+            void printASCII(std::ostream& os = std::cout);
 
-                for(size_t i = 0; i < RAW_HEIGHT; i++)
-                {
-                    for(size_t j = 0; j < RAW_WIDTH; j++)
-                    {
-                        os << raw_arr_[i][j] << "\t";
-                    }
-                    os << std::endl;
-                }
-            }
-
-            // Выводит в палитре ASCII
-            void printASCII(std::ostream& os = std::cout)
-            {
-                for(size_t i = 0; i < RAW_HEIGHT; i++)
-                {
-                    for(size_t j = 0; j < RAW_WIDTH; j++)
-                    {
-                        std::size_t idx = toIndex(1.0 - normalized_arr_[i][j], palette_ASCII_.size() - 1);
-                        os << palette_ASCII_[idx] << palette_ASCII_[idx];
-                    }
-                    os << std::endl;
-                }
-            }
-
-            // Выводит в палитре UNICODE
-            void printUNICODE(std::ostream& os = std::cout)
-            {
-                for(size_t i = 0; i < RAW_HEIGHT; i++)
-                {
-                    for(size_t j = 0; j < RAW_WIDTH; j++)
-                    {
-                        std::size_t idx = toIndex(1.0 - normalized_arr_[i][j], palette_UNICODE_.size() - 1);
-                        os << palette_UNICODE_[idx] << palette_UNICODE_[idx];
-                    }
-                    os << std::endl;
-                }
-            }
+            /**
+             * @brief Prints the normalized matrix as Unicode block art.
+             * @param os Stream to write to (default: std::cout).
+             * @pre normalized_arr_ is populated.
+             * @note Same inversion logic as printASCII; the palette is the 4-deep block ramp.
+             */
+            void printUNICODE(std::ostream& os = std::cout);
 
         protected:
+            // Character ramp used by printASCII.
+            // Full 70-symbol ramp by default; 6-symbol ramp when LEOCHOO_ASCII_SHORT is defined.
             #ifndef LEOCHOO_ASCII_SHORT
                 std::string palette_ASCII_ =
                     " .'`^\""
                     ",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+            #else
+                std::string palette_ASCII_ = ".-=+*#";
             #endif
 
-            #ifdef LEOCHOO_ASCII_SHORT
-                std::string paletteASCII_ = ".-=+*#";
-            #endif
-
+            // 4-deep block ramp used by printUNICODE (space < light < dark < full block).
             std::string palette_UNICODE_ = " ░▒▓█";
 
-            // value ∈ [0.0, 1.0]  →  index ∈ [0, n]
-            // n — максимальный индекс (обычно palette.size() - 1)
-            std::size_t toIndex(float value, std::size_t n) {
-                if (n == 0) return 0;
-                const float v = std::clamp(value, 0.0f, 1.0f);
-                const auto idx = static_cast<std::size_t>(std::lround(v * static_cast<float>(n)));
-                return std::min(idx, n); // страховка от погрешности float
-            }
+            /**
+             * @brief Maps a normalized value in [0, 1] to a palette index in [0, n].
+             * @param value Input value; clamped to [0.0, 1.0].
+             * @param n Maximum index (typically palette.size() - 1).
+             * @return Index into the palette, never exceeding n.
+             * @note Uses round-to-nearest; the clamp guards against float rounding at the top end.
+             */
+            std::size_t toIndex(float value, std::size_t n);
 
         private:
 
