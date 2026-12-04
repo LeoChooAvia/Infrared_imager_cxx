@@ -16,9 +16,10 @@
 #include <FL/Fl_Window.H>
 #include <FL/fl_ask.H>
 
-#include <cstdio>
+#include <cmath>
 #include <exception>
 #include <memory>
+#include <string>
 
 namespace { // анонимное пространство имён 
 
@@ -53,11 +54,8 @@ void cb_open(Fl_Widget*, void*) {
             app.data_min = app.image->getMinTemperature();
             app.data_max = app.image->getMaxTemperature();
 
-            char buffer[64];
-            std::snprintf(buffer, sizeof(buffer), "%.2f", app.data_min);
-            app.min_input->value(buffer);
-            std::snprintf(buffer, sizeof(buffer), "%.2f", app.data_max);
-            app.max_input->value(buffer);
+            app.min_input->value(format_temperature(app.data_min).c_str());
+            app.max_input->value(format_temperature(app.data_max).c_str());
 
             app.min_input->activate();
             app.max_input->activate();
@@ -106,16 +104,30 @@ void cb_apply(Fl_Widget*, void*) {
     const char* min_text = app.min_input->value();
     const char* max_text = app.max_input->value();
 
-    if (min_text && *min_text) {
-        if (!parse_float(min_text, min_value)) {
+    if (min_text) { // не nullptr
+        try {
+            min_value = std::stof(min_text);
+        }
+        catch (const std::exception&) {
             fl_alert("Минимальная температура задана неверно.");
+            return;
+        }
+        if (!std::isfinite(min_value)) { // штатное поведение для stof, но не для нас
+            fl_alert("Минимальная температура задана неверно (должна быть конечной).");
             return;
         }
     }
 
-    if (max_text && *max_text) {
-        if (!parse_float(max_text, max_value)) {
+    if (max_text) {
+        try {
+            max_value = std::stof(max_text);
+        }
+        catch (const std::exception&) {
             fl_alert("Максимальная температура задана неверно.");
+            return;
+        }
+        if (!std::isfinite(max_value)) {
+            fl_alert("Максимальная температура задана неверно (должна быть конечной).");
             return;
         }
     }
@@ -125,8 +137,7 @@ void cb_apply(Fl_Widget*, void*) {
         return;
     }
 
-    app.image->setInterpolationMethod(
-        method_from_index(app.interpolation->value()));
+    app.image->setInterpolationMethod(method_from_index(app.interpolation->value()));
     app.image->setPalette(palette_from_index(app.palette->value()));
     app.image->render_range(min_value, max_value);
 

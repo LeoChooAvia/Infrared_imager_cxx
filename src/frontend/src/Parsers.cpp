@@ -2,23 +2,9 @@
 
 #include "consts.hpp"
 
-#include <cctype>
 #include <cmath>
-#include <cstdlib>
-
-bool parse_float(const char* text, float& out) {
-    if (!text || !*text) return false;
-
-    char* end = nullptr;
-    const float value = std::strtof(text, &end);
-    if (end == text) return false;
-
-    while (end && *end && std::isspace(static_cast<unsigned char>(*end))) ++end;
-    if (!end || *end != '\0' || !std::isfinite(value)) return false;
-
-    out = value;
-    return true;
-}
+#include <iomanip>
+#include <sstream>
 
 LeoChoo::InterpolationMethods method_from_index(int index) {
     switch (index) {
@@ -34,4 +20,10 @@ LeoChoo::InterpolationMethods method_from_index(int index) {
 LeoChoo::PaletteType palette_from_index(int index) {
     return index == Consts::PALETTE_IRON_INDEX ? LeoChoo::PaletteType::IRON
                                                : LeoChoo::PaletteType::BLACK_AND_WHITE;
+}
+
+std::string format_temperature(float value) {
+    std::ostringstream out;
+    out << std::fixed << std::setprecision(2) << value;
+    return out.str();
 }
