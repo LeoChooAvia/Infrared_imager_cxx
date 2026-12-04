@@ -1,7 +1,6 @@
 #include "Callbacks.hpp"
 
 #include "AppState.hpp"
-#include "FrontThermalImage.hpp"
 #include "ImageView.hpp"
 #include "Layout.hpp"
 #include "Parsers.hpp"
@@ -44,7 +43,7 @@ void cb_open(Fl_Widget*, void*) {
         fl_message("Выбран файл:\n%s", filename);
 
         try {
-            auto image = std::make_unique<FrontThermalImage>(filename);
+            auto image = std::make_unique<LeoChoo::ThermalImage>(filename);
             image->setInterpolationMethod(
                 method_from_index(app.interpolation->value()));
             image->setPalette(palette_from_index(app.palette->value()));
@@ -139,7 +138,7 @@ void cb_apply(Fl_Widget*, void*) {
 
     app.image->setInterpolationMethod(method_from_index(app.interpolation->value()));
     app.image->setPalette(palette_from_index(app.palette->value()));
-    app.image->render_range(min_value, max_value);
+    app.image->render(min_value, max_value);
 
     app.temp_output->value("None");
     app.image_view->redraw();

@@ -37,5 +37,17 @@ namespace LeoChoo
              * @note Call it again after readFromFile, setInterpolationMethod or setPalette.
              */
             void render();
+
+            /**
+             * @brief Recomputes everything derived from the raw matrix using an explicit temperature range.
+             *
+             * Normalizes the raw data with the given range (values outside are clamped), then
+             * interpolates both matrices and colorizes the result with the current palette.
+             * @param min_temperature Temperature mapped to 0.0.
+             * @param max_temperature Temperature mapped to 1.0.
+             * @pre The raw matrix is populated (readFromFile was called).
+             * @note If max_temperature <= min_temperature, the normalized matrix becomes all 0.0.
+             */
+            void render(float min_temperature, float max_temperature);
     };
 } // namespace LeoChoo

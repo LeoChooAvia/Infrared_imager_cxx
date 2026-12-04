@@ -8,7 +8,7 @@
 
 // ? Убрать нереализованное?
 LeoChoo::InterpolationMethods method_from_index(int index) {
-    switch (index) {
+    switch (index) { // переводим индекс в enum
         case Consts::INTERP_LINEAR_INDEX:     // LINEAR
         case Consts::INTERP_BILINEAR_INDEX:   // BILINEAR
         case Consts::INTERP_ANTIALIAS_INDEX:  // ANTIALIAS

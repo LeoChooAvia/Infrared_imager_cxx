@@ -1,6 +1,6 @@
 #pragma once
 
-#include "FrontThermalImage.hpp"
+#include "ThermalImage.hpp"
 
 #include <memory>
 
@@ -17,7 +17,7 @@ class Fl_Button;
 // Общее состояние программы: все виджеты и текущее изображение в одном месте,
 // чтобы к ним можно было добраться из любого колбэка без передачи параметров
 struct AppState {
-    std::unique_ptr<FrontThermalImage> image;
+    std::unique_ptr<LeoChoo::ThermalImage> image;
     float data_min = 0.0f;
     float data_max = 0.0f;
 

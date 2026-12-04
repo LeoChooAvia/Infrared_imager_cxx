@@ -16,4 +16,14 @@ namespace LeoChoo
         interpolateRawImage();
         interpolateImage();
     }
+
+    void ThermalImage::render(float min_temperature, float max_temperature)
+    {
+        normalize(min_temperature, max_temperature);
+
+        interpolateNormalizedImage();
+        interpolateRawImage();
+        interpolateImage();
+    }
+
 } // namespace LeoChoo
