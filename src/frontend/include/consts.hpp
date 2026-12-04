@@ -2,6 +2,9 @@
 
 #include "ImageBase.hpp"
 
+#include <array>
+#include <string>
+
 namespace Consts
 {
     // --- Сетка изображения ---
@@ -90,4 +93,10 @@ namespace Consts
     inline constexpr int INTERP_ANTIALIAS_INDEX = 6;  // ANTIALIAS в списке
     inline constexpr int PALETTE_IRON_INDEX = 0;      // Iron в списке
     inline constexpr int CONFIRM_QUIT_BUTTON = 1;     // кнопка "Выйти"
+
+    // --- Названия алгоритмов интерполяции ---
+    inline const std::array<std::string, 9> INTERPOLATION_NAMES = {
+        "BOX", "LINEAR", "BILINEAR", "CUBIC", "BICUBIC",
+        "LANCZOS", "ANTIALIAS", "NEAREST", "HAMMING"
+    };
 } // namespace Consts

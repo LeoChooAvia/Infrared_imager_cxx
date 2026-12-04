@@ -18,15 +18,11 @@ AppState app;
 
 namespace {
 
-const char* const interpolation_names[] = {
-    "BOX", "LINEAR", "BILINEAR", "CUBIC", "BICUBIC",
-    "LANCZOS", "ANTIALIAS", "NEAREST", "HAMMING"
-};
-
+// создаёт виджет с текстом
 Fl_Box* make_label(int x, int y, int w, int h, const char* text) {
     Fl_Box* box = new Fl_Box(x, y, w, h, text);
     box->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
-    box->labelsize(Consts::LABEL_SIZE);
+    box->labelsize(Consts::LABEL_SIZE); 
     return box;
 }
 
@@ -66,8 +62,8 @@ int main() {
                "Алгоритм интерполяции:");
     app.interpolation = new Fl_Choice(Consts::CHOICE_X, top + Consts::INTERP_CHOICE_Y,
                                       Consts::CHOICE_W, Consts::CHOICE_H);
-    for (const char* name : interpolation_names)
-        app.interpolation->add(name);
+    for (const auto& name : Consts::INTERPOLATION_NAMES)
+        app.interpolation->add(name.c_str());
     app.interpolation->value(0);
     app.interpolation->textsize(Consts::TEXT_SIZE);
 
