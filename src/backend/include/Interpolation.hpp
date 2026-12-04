@@ -1,148 +1,54 @@
 #pragma once
 
-/*
-Классы для интерполяции изображения
-*/
-#include "Image.hpp"
+/**
+ * @file Interpolation.hpp
+ * @brief Interpolation algorithms for flat row-major matrices.
+ */
+
+#include "InterpolationBase.hpp"
 
 namespace LeoChoo
 {
-    inline constexpr uint8_t INTERPOLATION_K = 32; // 32 -> 1024x768
-
-    inline constexpr uint32_t INTERPOLATION_WIDTH = RAW_WIDTH * INTERPOLATION_K;
-    inline constexpr uint32_t INTERPOLATION_HEIGHT = RAW_HEIGHT * INTERPOLATION_K;
-
-    // Добавить описание
-    class InterpolationBase
-    {
-        public:
-            InterpolationBase() = default;
-
-            const uint32_t interpolation_width = INTERPOLATION_WIDTH;
-            const uint32_t interpolation_height = INTERPOLATION_HEIGHT;
-    };
-
-    enum class InterpolationMethods
-    {
-        NEAREST,
-        BILINEAR
-        // добовить BICUBIC
-    };
-
-    // Добавить описание
+    /**
+     * @class Interpolation
+     * @brief Interpolation algorithms for flat row-major matrices.
+     *
+     * Converts a RAW_HEIGHT x RAW_WIDTH matrix into an
+     * INTERPOLATION_HEIGHT x INTERPOLATION_WIDTH one. The methods are static,
+     * so they cause no ambiguity under multiple inheritance.
+     * @tparam T Element type (must support multiplication by float and addition).
+     * @note Definitions live in Interpolation.cpp; only the instantiations
+     *       listed there (currently float) are available.
+     */
     template<typename T>
     class Interpolation
     {
         public:
             
         protected:
-            // Интерполяция по ближайшему
-            void nearest_interpolate_(T* source_arr, T* dest_arr)
-            {
-                for(size_t i = 0; i < INTERPOLATION_HEIGHT; i += INTERPOLATION_K)
-                {
-                    for(size_t j = 0; j < INTERPOLATION_WIDTH; j += INTERPOLATION_K)
-                    {
+            /**
+             * @brief Nearest-neighbour interpolation.
+             * @param source_arr Source matrix, RAW_HEIGHT * RAW_WIDTH elements, row-major.
+             * @param dest_arr Destination matrix, INTERPOLATION_HEIGHT * INTERPOLATION_WIDTH elements, row-major.
+             */
+            static void nearest_interpolate_(const T* source_arr, T* dest_arr);
 
-                        for(size_t k = 0; k < INTERPOLATION_K; k++)
-                            for(size_t l = 0; l < INTERPOLATION_K; l++)
-                                dest_arr[i + k][j + l] = source_arr[i / INTERPOLATION_K][j / INTERPOLATION_K];
-                    }
-                }
-            }
+            /**
+             * @brief Bilinear interpolation.
+             * @param source_arr Source matrix, RAW_HEIGHT * RAW_WIDTH elements, row-major.
+             * @param dest_arr Destination matrix, INTERPOLATION_HEIGHT * INTERPOLATION_WIDTH elements, row-major.
+             * @note Samples are aligned to cell centers; coordinates at the borders are clamped.
+             */
+            static void bilinear_interpolate_(const T* source_arr, T* dest_arr);
 
-            // Реализовать
-            void bilinear_interpolate_(T (&source_arr)[INTERPOLATION_HEIGHT][INTERPOLATION_WIDTH], T (&dest_arr)[INTERPOLATION_HEIGHT][INTERPOLATION_WIDTH])
-            {
-
-            }
-
-        private:
-
+            /**
+             * @brief Dispatches to the algorithm selected by @p method.
+             * @param method Interpolation algorithm (unknown values fall back to NEAREST).
+             * @param source_arr Source matrix, RAW_HEIGHT * RAW_WIDTH elements, row-major.
+             * @param dest_arr Destination matrix, INTERPOLATION_HEIGHT * INTERPOLATION_WIDTH elements, row-major.
+             */
+            static void interpolate_(InterpolationMethods method, const T* source_arr, T* dest_arr);
     };
 
-    // Добавить описание
-    struct InterpolatedRawImage : public virtual InterpolationBase, public Interpolation<float>, public virtual RawImage
-    {
-        public:
-
-
-        protected:
-            float raw_arr_[INTERPOLATION_HEIGHT][INTERPOLATION_WIDTH] {};
-
-        private:
-
-    };
-
-    // Добавить описание
-    struct InterpolatedNormalizedImage : public virtual InterpolationBase, public Interpolation<float>, public virtual RawImage
-    {
-        public:
-
-
-
-        protected:
-            float normalized_arr_[INTERPOLATION_HEIGHT][INTERPOLATION_WIDTH] {};
-
-        private:
-
-    };
-    
-
-    // Добавить описание
-    class InterpolatedImage : public virtual InterpolatedRawImage, public virtual InterpolatedNormalizedImage
-    {
-        public:
-            ~InterpolatedImage()
-            {
-                delete[] image_buffer_;
-            }
-
-            void setInterpolationMethod(InterpolationMethods method)
-            {
-
-            }
-
-            InterpolationMethods getInterpolationMethod()
-            {
-                
-            }
-
-            // Возвращает указатель на буффер для fltk
-            uint8_t* getImageBuf()
-            {
-                return image_buffer_;
-            }
-
-            // const std::unique_ptr<uint8_t> image_buf = &image_buffer_;
-
-        protected:
-            void interpolateRawImage()
-            {
-
-            }
-
-            void interpolateNormalizedImage()
-            {
-                
-            }
-
-            void interpolateImage()
-            {
-
-            }
-
-            uint8_t* image_buffer_  = new uint8_t [INTERPOLATION_HEIGHT * INTERPOLATION_WIDTH]{}; // буфер в формате fltk
-            std::unique_ptr<uint8_t> normalized_image_buffer_ {new uint8_t [INTERPOLATION_HEIGHT * INTERPOLATION_WIDTH]{}}; // буфер в формате fltk
-            std::unique_ptr<uint8_t> raw_image_buffer_ {new uint8_t [INTERPOLATION_HEIGHT * INTERPOLATION_WIDTH]{}}; // буфер в формате fltk
-
-            InterpolationMethods interpolation_method_{InterpolationMethods::NEAREST};
-
-        private:
-
-
-    };
-
-
-
+    extern template class Interpolation<float>;
 } // namespace LeoChoo

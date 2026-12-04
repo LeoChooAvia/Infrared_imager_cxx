@@ -1,9 +1,11 @@
 #pragma once
 
-#include "Image.hpp"
+#include "NormalizedImage.hpp"
+#include "RawImage.hpp"
 
 #include <iostream>
 #include <string>
+#include <vector>
 
 namespace LeoChoo
 {
@@ -58,7 +60,7 @@ namespace LeoChoo
              * @brief Prints the normalized matrix as Unicode block art.
              * @param os Stream to write to (default: std::cout).
              * @pre normalized_arr_ is populated.
-             * @note Same inversion logic as printASCII; the palette is the 4-deep block ramp.
+             * @note Same inversion logic as printASCII; the palette is the 5-step block ramp.
              */
             void printUNICODE(std::ostream& os = std::cout);
 
@@ -73,8 +75,9 @@ namespace LeoChoo
                 std::string palette_ASCII_ = ".-=+*#";
             #endif
 
-            // 4-deep block ramp used by printUNICODE (space < light < dark < full block).
-            std::string palette_UNICODE_ = " ░▒▓█";
+            // 5-step block ramp used by printUNICODE (space < light < medium < dark < full block).
+            // Each glyph is multibyte in UTF-8, so the ramp is stored as a vector of strings, not one std::string.
+            std::vector<std::string> palette_UNICODE_ = {" ", "░", "▒", "▓", "█"};
 
             /**
              * @brief Maps a normalized value in [0, 1] to a palette index in [0, n].
