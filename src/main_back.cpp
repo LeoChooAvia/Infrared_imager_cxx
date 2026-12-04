@@ -15,9 +15,15 @@ int main(/*args*/) try
     // terminal_graphic.printASCII(std::cout);
     // terminal_graphic.printUNICODE(std::cout);
 
-    ThermalImage ti{"../test_csvs/00005.CSV"};
+    ThermalImage* ti = new ThermalImage{"../test_csvs/00005.CSV"};
+    ti->readFromFile("../test_csvs/00001.CSV");
+    ti->setInterpolationMethod(LeoChoo::InterpolationMethods::NEAREST);
+    ti->render();
+    ti->getBufSize();
+    ti->getInterpolationMethod();
+    ti->getImageBuf();
+    ti->getRawBuf();
 
-    ti.printASCII(std::cout);
 }
 
 catch(const std::exception& e)

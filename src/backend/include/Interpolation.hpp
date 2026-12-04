@@ -37,7 +37,7 @@ namespace LeoChoo
             
         protected:
             // Интерполяция по ближайшему
-            void nearest_interpolate_(T (&source_arr)[INTERPOLATION_HEIGHT][INTERPOLATION_WIDTH], T (&dest_arr)[INTERPOLATION_HEIGHT][INTERPOLATION_WIDTH])
+            void nearest_interpolate_(T* source_arr, T* dest_arr)
             {
                 for(size_t i = 0; i < INTERPOLATION_HEIGHT; i += INTERPOLATION_K)
                 {
@@ -93,8 +93,30 @@ namespace LeoChoo
     class InterpolatedImage : public virtual InterpolatedRawImage, public virtual InterpolatedNormalizedImage
     {
         public:
-            ~InterpolatedImage() { delete[] image_buffer_; }
+            ~InterpolatedImage()
+            {
+                delete[] image_buffer_;
+            }
 
+            void setInterpolationMethod(InterpolationMethods method)
+            {
+
+            }
+
+            InterpolationMethods getInterpolationMethod()
+            {
+                
+            }
+
+            // Возвращает указатель на буффер для fltk
+            uint8_t* getImageBuf()
+            {
+                return image_buffer_;
+            }
+
+            // const std::unique_ptr<uint8_t> image_buf = &image_buffer_;
+
+        protected:
             void interpolateRawImage()
             {
 
@@ -110,20 +132,10 @@ namespace LeoChoo
 
             }
 
-            void setInterpolationMethod(InterpolationMethods method)
-            {
+            uint8_t* image_buffer_  = new uint8_t [INTERPOLATION_HEIGHT * INTERPOLATION_WIDTH]{}; // буфер в формате fltk
+            std::unique_ptr<uint8_t> normalized_image_buffer_ {new uint8_t [INTERPOLATION_HEIGHT * INTERPOLATION_WIDTH]{}}; // буфер в формате fltk
+            std::unique_ptr<uint8_t> raw_image_buffer_ {new uint8_t [INTERPOLATION_HEIGHT * INTERPOLATION_WIDTH]{}}; // буфер в формате fltk
 
-            }
-
-            InterpolationMethods getInterpolationMethod()
-            {
-                
-            }
-
-            const uint8_t* const image_buf = image_buffer_;
-
-        protected:
-            uint8_t* image_buffer_ = new uint8_t [INTERPOLATION_HEIGHT * INTERPOLATION_WIDTH]{}; // буфер в формате fltk
             InterpolationMethods interpolation_method_{InterpolationMethods::NEAREST};
 
         private:
