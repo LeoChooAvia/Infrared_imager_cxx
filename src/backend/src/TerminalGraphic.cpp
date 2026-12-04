@@ -57,7 +57,7 @@ namespace LeoChoo
 
     void TerminalGraphic::printUNICODE(std::ostream& os)
     {
-        // Same inversion and duplication as printASCII, but with the 4-deep block ramp.
+        // Same inversion and duplication as printASCII, but with the 5-step block ramp.
         for (size_t i = 0; i < RAW_HEIGHT; i++)
         {
             for (size_t j = 0; j < RAW_WIDTH; j++)
