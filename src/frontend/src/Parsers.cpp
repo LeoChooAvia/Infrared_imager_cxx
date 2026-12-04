@@ -2,10 +2,11 @@
 
 #include "consts.hpp"
 
-#include <cmath>
 #include <iomanip>
 #include <sstream>
 
+
+// ? Убрать нереализованное?
 LeoChoo::InterpolationMethods method_from_index(int index) {
     switch (index) {
         case Consts::INTERP_LINEAR_INDEX:     // LINEAR

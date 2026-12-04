@@ -2,7 +2,7 @@
 
 class Fl_Widget;
 
-// Колбэки меню и кнопки "Применить".
+// Колбэки меню и кнопки "Применить"
 void cb_open(Fl_Widget*, void*);
 void cb_quit(Fl_Widget*, void*);
 void cb_fullscreen(Fl_Widget*, void*);
