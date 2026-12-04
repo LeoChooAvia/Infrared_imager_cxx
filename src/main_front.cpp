@@ -23,14 +23,7 @@
 #include <memory>
 
 #include "ThermalImage.hpp"
-
-//! засунуть в бэк, чтоб не было магических констант?
-constexpr int GRID_W = static_cast<int>(LeoChoo::RAW_WIDTH); //! сразу сделать в бэке int'ом?..
-constexpr int GRID_H = static_cast<int>(LeoChoo::RAW_HEIGHT);
-constexpr int MENU_H = 25;
-constexpr int LEFT_W = 255;
-constexpr int WINDOW_W = 840;
-constexpr int WINDOW_H = 440;
+#include "consts.hpp"
 
 const char* const interpolation_names[] = {
     "BOX", "LINEAR", "BILINEAR", "CUBIC", "BICUBIC",
@@ -103,9 +96,9 @@ bool parse_float(const char* text, float& out) {
 
 LeoChoo::InterpolationMethods method_from_index(int index) {
     switch (index) {
-        case 1:  // LINEAR
-        case 2:  // BILINEAR
-        case 6:  // ANTIALIAS
+        case Consts::INTERP_LINEAR_INDEX:     // LINEAR
+        case Consts::INTERP_BILINEAR_INDEX:   // BILINEAR
+        case Consts::INTERP_ANTIALIAS_INDEX:  // ANTIALIAS
             return LeoChoo::InterpolationMethods::BILINEAR;
         default:
             return LeoChoo::InterpolationMethods::NEAREST;
@@ -113,8 +106,8 @@ LeoChoo::InterpolationMethods method_from_index(int index) {
 }
 
 LeoChoo::PaletteType palette_from_index(int index) {
-    return index == 0 ? LeoChoo::PaletteType::IRON
-                      : LeoChoo::PaletteType::BLACK_AND_WHITE;
+    return index == Consts::PALETTE_IRON_INDEX ? LeoChoo::PaletteType::IRON
+                                               : LeoChoo::PaletteType::BLACK_AND_WHITE;
 }
 
 class ImageView : public Fl_Widget {
@@ -133,13 +126,15 @@ public:
             Fl_RGB_Image image(
                 state_->image->getImageBuf(),
                 static_cast<int>(LeoChoo::INTERPOLATION_WIDTH),
-                static_cast<int>(LeoChoo::INTERPOLATION_HEIGHT), 3);
+                static_cast<int>(LeoChoo::INTERPOLATION_HEIGHT),
+                static_cast<int>(LeoChoo::IMAGE_CHANNELS));
             image.scale(w(), h(), 1, 1);
             image.draw(x(), y());
         }
 
-        fl_color(fl_rgb_color(0x80, 0xCB, 0xC4));
-        fl_rect(x() + 1, y() + 1, w() - 2, h() - 2);
+        fl_color(fl_rgb_color(Consts::BORDER_R, Consts::BORDER_G, Consts::BORDER_B));
+        fl_rect(x() + Consts::BORDER_OFFSET, y() + Consts::BORDER_OFFSET,
+                w() - 2 * Consts::BORDER_OFFSET, h() - 2 * Consts::BORDER_OFFSET);
         fl_pop_clip();
     }
 
@@ -149,7 +144,8 @@ private:
 
 // создание даилогового окна "вопрос + 3 кнопки выбора"
 bool confirm_quit() {
-    return fl_choice("Выйти из программы?", "Отмена", "Выйти", nullptr) == 1; // справа налево
+    return fl_choice("Выйти из программы?", "Отмена", "Выйти", nullptr)
+           == Consts::CONFIRM_QUIT_BUTTON; // справа налево
 }
 
 void cb_open(Fl_Widget*, void*) {
@@ -215,7 +211,8 @@ void cb_fullscreen(Fl_Widget*, void* data) {
 }
 
 void cb_about(Fl_Widget*, void*) {
-    fl_message("Тепловизор 1.0\n\nВизуализация матрицы температур 32x24.\nFLTK-версия.");
+    fl_message("Тепловизор 1.0\n\nВизуализация матрицы температур %dx%d.\nFLTK-версия.",
+               Consts::GRID_W, Consts::GRID_H);
 }
 
 void cb_apply(Fl_Widget*, void*) {
@@ -258,7 +255,7 @@ void cb_apply(Fl_Widget*, void*) {
 Fl_Box* make_label(int x, int y, int w, int h, const char* text) {
     Fl_Box* box = new Fl_Box(x, y, w, h, text);
     box->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
-    box->labelsize(11);
+    box->labelsize(Consts::LABEL_SIZE);
     return box;
 }
 
@@ -269,98 +266,112 @@ void layout_window() {
     const int height = app.window->h();
     if (width <= 0 || height <= 0) return;
 
-    if (app.menu_bar) app.menu_bar->resize(0, 0, width, MENU_H);
+    if (app.menu_bar) app.menu_bar->resize(0, 0, width, Consts::MENU_H);
 
-    const int available_w = std::max(1, width - LEFT_W);
-    const int available_h = std::max(1, height - MENU_H);
+    const int available_w = std::max(1, width - Consts::LEFT_W);
+    const int available_h = std::max(1, height - Consts::MENU_H);
 
     if (app.canvas_background)
-        app.canvas_background->resize(LEFT_W, MENU_H, available_w, available_h);
+        app.canvas_background->resize(Consts::LEFT_W, Consts::MENU_H, available_w, available_h);
 
     const double scale =
-        std::min(available_w / static_cast<double>(GRID_W),
-                 available_h / static_cast<double>(GRID_H));
-    int view_w = std::max(1, static_cast<int>(std::lround(GRID_W * scale)));
-    int view_h = std::max(1, static_cast<int>(std::lround(GRID_H * scale)));
+        std::min(available_w / static_cast<double>(Consts::GRID_W),
+                 available_h / static_cast<double>(Consts::GRID_H));
+    int view_w = std::max(1, static_cast<int>(std::lround(Consts::GRID_W * scale)));
+    int view_h = std::max(1, static_cast<int>(std::lround(Consts::GRID_H * scale)));
     view_w = std::min(view_w, available_w);
     view_h = std::min(view_h, available_h);
 
-    const int view_x = LEFT_W + (available_w - view_w) / 2;
-    const int view_y = MENU_H + (available_h - view_h) / 2;
+    const int view_x = Consts::LEFT_W + (available_w - view_w) / 2;
+    const int view_y = Consts::MENU_H + (available_h - view_h) / 2;
     if (app.image_view)
         app.image_view->resize(view_x, view_y, view_w, view_h);
 
     if (app.apply_button) {
-        int button_y = height - 40;
-        const int minimum_y = MENU_H + 375;
+        int button_y = height - Consts::APPLY_BOTTOM;
+        const int minimum_y = Consts::MENU_H + Consts::APPLY_MIN_Y;
         if (button_y < minimum_y) button_y = minimum_y;
-        app.apply_button->resize(5, button_y, 245, 25);
+        app.apply_button->resize(Consts::APPLY_X, button_y, Consts::APPLY_W, Consts::APPLY_H);
     }
 }
 
 int main() {
-    app.window = new MainWindow(WINDOW_W, WINDOW_H, "Termal Imadger 1.0");
-    app.window->size_range(620, 440);
+    app.window = new MainWindow(Consts::WINDOW_W, Consts::WINDOW_H, "Termal Imadger 1.0");
+    app.window->size_range(Consts::MIN_WINDOW_W, Consts::MIN_WINDOW_H);
 
-    app.menu_bar = new Fl_Menu_Bar(0, 0, WINDOW_W, MENU_H);
+    app.menu_bar = new Fl_Menu_Bar(0, 0, Consts::WINDOW_W, Consts::MENU_H);
     app.menu_bar->add("Файл/Открыть", FL_CTRL + 'o', cb_open);  // "/" - уровень вложенности
     app.menu_bar->add("Файл/", 0, nullptr, nullptr, FL_MENU_DIVIDER);
     app.menu_bar->add("Файл/Выйти", FL_CTRL + 'q', cb_quit);
     app.menu_bar->add("Вид/Полный экран", FL_F + 11, cb_fullscreen, app.window);
     app.menu_bar->add("Справка/О программе", 0, cb_about);
 
-    const int top = MENU_H;
+    const int top = Consts::MENU_H;
 
-    make_label(5, top + 5, 160, 25, "Минимальная температура:");
-    make_label(5, top + 30, 160, 25, "Максимальная температура:");
+    make_label(Consts::TEMP_LABEL_X, top + Consts::TEMP_MIN_Y,
+               Consts::TEMP_LABEL_W, Consts::LABEL_H,
+               "Минимальная температура:");
+    make_label(Consts::TEMP_LABEL_X, top + Consts::TEMP_MAX_Y,
+               Consts::TEMP_LABEL_W, Consts::LABEL_H,
+               "Максимальная температура:");
 
-    app.min_input = new Fl_Input(170, top + 5, 80, 24);
-    app.max_input = new Fl_Input(170, top + 30, 80, 24);
-    app.min_input->textsize(12);
-    app.max_input->textsize(12);
+    app.min_input = new Fl_Input(Consts::TEMP_INPUT_X, top + Consts::TEMP_MIN_Y,
+                                 Consts::TEMP_INPUT_W, Consts::TEMP_INPUT_H);
+    app.max_input = new Fl_Input(Consts::TEMP_INPUT_X, top + Consts::TEMP_MAX_Y,
+                                 Consts::TEMP_INPUT_W, Consts::TEMP_INPUT_H);
+    app.min_input->textsize(Consts::TEXT_SIZE);
+    app.max_input->textsize(Consts::TEXT_SIZE);
     app.min_input->deactivate();
     app.max_input->deactivate();
 
-    make_label(45, top + 55, 200, 22, "Алгоритм интерполяции:");
-    app.interpolation = new Fl_Choice(5, top + 80, 245, 25);
+    make_label(Consts::INTERP_LABEL_X, top + Consts::INTERP_LABEL_Y,
+               Consts::INTERP_LABEL_W, Consts::INTERP_LABEL_H,
+               "Алгоритм интерполяции:");
+    app.interpolation = new Fl_Choice(Consts::CHOICE_X, top + Consts::INTERP_CHOICE_Y,
+                                      Consts::CHOICE_W, Consts::CHOICE_H);
     for (const char* name : interpolation_names)
         app.interpolation->add(name);
     app.interpolation->value(0);
-    app.interpolation->textsize(12);
+    app.interpolation->textsize(Consts::TEXT_SIZE);
 
-    make_label(65, top + 105, 180, 22, "Цветовая палитра:");
-    app.palette = new Fl_Choice(5, top + 130, 245, 25);
+    make_label(Consts::PALETTE_LABEL_X, top + Consts::PALETTE_LABEL_Y,
+               Consts::PALETTE_LABEL_W, Consts::PALETTE_LABEL_H,
+               "Цветовая палитра:");
+    app.palette = new Fl_Choice(Consts::CHOICE_X, top + Consts::PALETTE_CHOICE_Y,
+                                Consts::CHOICE_W, Consts::CHOICE_H);
     app.palette->add("Iron");
     app.palette->add("black and white");
     app.palette->value(0);
-    app.palette->textsize(12);
+    app.palette->textsize(Consts::TEXT_SIZE);
 
     app.markers = new Fl_Check_Button(
-        30, top + 155, 215, 45,
+        Consts::MARKERS_X, top + Consts::MARKERS_Y, Consts::MARKERS_W, Consts::MARKERS_H,
         "Маркеры максимальной и\nминимальной температуры");
-    app.markers->labelsize(11);
+    app.markers->labelsize(Consts::LABEL_SIZE);
     app.markers->value(1);
 
-    make_label(5, top + 195, 245, 55,
+    make_label(Consts::HINT_X, top + Consts::HINT_Y, Consts::HINT_W, Consts::HINT_H,
                "Температура в указанной точке:\n"
                "(клик правой кнопкой мыши и применить)\n"
                "(*работает только в методе BOX)");
 
-    app.temp_output = new Fl_Output(5, top + 255, 245, 50);
+    app.temp_output = new Fl_Output(Consts::PAD, top + Consts::TEMP_OUTPUT_Y,
+                                    Consts::TEMP_OUTPUT_W, Consts::TEMP_OUTPUT_H);
     app.temp_output->value("None");
-    app.temp_output->textsize(20);
+    app.temp_output->textsize(Consts::OUTPUT_TEXT_SIZE);
     app.temp_output->textcolor(FL_BLACK);
     app.temp_output->color(FL_WHITE);
     app.temp_output->align(FL_ALIGN_CENTER);
 
-    app.canvas_background = new Fl_Box(LEFT_W, top, 585, 415);
+    app.canvas_background = new Fl_Box(Consts::LEFT_W, top, Consts::CANVAS_W, Consts::CANVAS_H);
     app.canvas_background->box(FL_FLAT_BOX);
     app.canvas_background->color(FL_WHITE);
 
-    app.image_view = new ImageView(LEFT_W, top, 585, 415, &app);
+    app.image_view = new ImageView(Consts::LEFT_W, top, Consts::CANVAS_W, Consts::CANVAS_H, &app);
 
-    app.apply_button = new Fl_Button(5, 400, 245, 25, "Применить");
-    app.apply_button->labelsize(12);
+    app.apply_button = new Fl_Button(Consts::APPLY_X, Consts::APPLY_Y,
+                                     Consts::APPLY_W, Consts::APPLY_H, "Применить");
+    app.apply_button->labelsize(Consts::TEXT_SIZE);
     app.apply_button->deactivate();
     app.apply_button->callback(cb_apply);
 
