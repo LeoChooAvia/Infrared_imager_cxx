@@ -20,15 +20,17 @@
 #include <memory>
 #include <string>
 
-namespace { // анонимное пространство имён 
+namespace { // анонимное пространство имён
 
 // создание даилогового окна "вопрос + 3 кнопки выбора"
-bool confirm_quit() {
+bool confirmQuit() {
     return fl_choice("Выйти из программы?", "Отмена", "Выйти", nullptr)
            == Consts::CONFIRM_QUIT_BUTTON; // справа налево
 }
 
 } // namespace
+
+// имена колбэков в snake_case (стиле fltk)
 
 void cb_open(Fl_Widget*, void*) {
     Fl_Native_File_Chooser choice; // чекнуть содержание обёртки
@@ -45,8 +47,8 @@ void cb_open(Fl_Widget*, void*) {
         try {
             auto image = std::make_unique<LeoChoo::ThermalImage>(filename);
             image->setInterpolationMethod(
-                method_from_index(app.interpolation->value()));
-            image->setPalette(palette_from_index(app.palette->value()));
+                methodFromIndex(app.interpolation->value()));
+            image->setPalette(paletteFromIndex(app.palette->value()));
             image->render();
 
             app.image = std::move(image); // замещаем прошлый image
@@ -55,8 +57,8 @@ void cb_open(Fl_Widget*, void*) {
 
             app.image_view->setBuffer(app.image->getImageBuf());
 
-            app.min_input->value(format_temperature(app.data_min).c_str());
-            app.max_input->value(format_temperature(app.data_max).c_str());
+            app.min_input->value(formatTemperature(app.data_min).c_str());
+            app.max_input->value(formatTemperature(app.data_max).c_str());
 
             app.min_input->activate();
             app.max_input->activate();
@@ -71,14 +73,14 @@ void cb_open(Fl_Widget*, void*) {
 }
 
 void cb_quit(Fl_Widget*, void*) {
-    if (confirm_quit() && Fl::first_window()) { //указатель на первое видимое окно программы
+    if (confirmQuit() && Fl::first_window()) { //указатель на первое видимое окно программы
         Fl::first_window()->hide(); // скрываем окно
     }
 }
 
 //! вопрос "выйти из программы?" при выходе
 /*void cb_window_close(Fl_Widget* w, void*) {
-    if (confirm_quit()) {
+    if (confirmQuit()) {
         w->hide();
     }
 }*/
@@ -87,7 +89,7 @@ void cb_quit(Fl_Widget*, void*) {
 void cb_fullscreen(Fl_Widget*, void* data) {
     Fl_Window* win = static_cast<Fl_Window*>(data);
     win->fullscreen();
-    layout_window();
+    layoutWindow();
 }
 
 void cb_about(Fl_Widget*, void*) {
@@ -137,8 +139,8 @@ void cb_apply(Fl_Widget*, void*) {
         return;
     }
 
-    app.image->setInterpolationMethod(method_from_index(app.interpolation->value()));
-    app.image->setPalette(palette_from_index(app.palette->value()));
+    app.image->setInterpolationMethod(methodFromIndex(app.interpolation->value()));
+    app.image->setPalette(paletteFromIndex(app.palette->value()));
     app.image->render(min_value, max_value);
 
     app.image_view->setBuffer(app.image->getImageBuf());

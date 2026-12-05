@@ -19,7 +19,7 @@ AppState app;
 namespace {
 
 // создаёт виджет с текстом
-Fl_Box* make_label(int x, int y, int w, int h, const char* text) {
+Fl_Box* makeLabel(int x, int y, int w, int h, const char* text) {
     Fl_Box* box = new Fl_Box(x, y, w, h, text);
     box->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
     box->labelsize(Consts::LABEL_SIZE); 
@@ -44,12 +44,12 @@ int main() {
     const int top = Consts::MENU_H;  // верх левой панели (под меню)
 
     // создание подписей минимальной и максимальной температуры
-    make_label(Consts::TEMP_LABEL_X, top + Consts::TEMP_MIN_Y,
-               Consts::TEMP_LABEL_W, Consts::LABEL_H,
-               "Минимальная температура:");
-    make_label(Consts::TEMP_LABEL_X, top + Consts::TEMP_MAX_Y,
-               Consts::TEMP_LABEL_W, Consts::LABEL_H,
-               "Максимальная температура:");
+    makeLabel(Consts::TEMP_LABEL_X, top + Consts::TEMP_MIN_Y,
+              Consts::TEMP_LABEL_W, Consts::LABEL_H,
+              "Минимальная температура:");
+    makeLabel(Consts::TEMP_LABEL_X, top + Consts::TEMP_MAX_Y,
+              Consts::TEMP_LABEL_W, Consts::LABEL_H,
+              "Максимальная температура:");
 
     // создание полей ввода минимальной и максимальной температуры
     app.min_input = new Fl_Input(Consts::TEMP_INPUT_X, top + Consts::TEMP_MIN_Y,
@@ -62,9 +62,9 @@ int main() {
     app.max_input->deactivate();
 
     // создание подписи и выбора алгоритма интерполяции
-    make_label(Consts::INTERP_LABEL_X, top + Consts::INTERP_LABEL_Y,
-               Consts::INTERP_LABEL_W, Consts::INTERP_LABEL_H,
-               "Алгоритм интерполяции:");
+    makeLabel(Consts::INTERP_LABEL_X, top + Consts::INTERP_LABEL_Y,
+              Consts::INTERP_LABEL_W, Consts::INTERP_LABEL_H,
+              "Алгоритм интерполяции:");
     app.interpolation = new Fl_Choice(Consts::CHOICE_X, top + Consts::INTERP_CHOICE_Y,
                                       Consts::CHOICE_W, Consts::CHOICE_H);
     for (const auto& name : Consts::INTERPOLATION_NAMES) {
@@ -74,9 +74,9 @@ int main() {
     app.interpolation->textsize(Consts::TEXT_SIZE);
 
     // создание подписи и выбора цветовой палитры
-    make_label(Consts::PALETTE_LABEL_X, top + Consts::PALETTE_LABEL_Y,
-               Consts::PALETTE_LABEL_W, Consts::PALETTE_LABEL_H,
-               "Цветовая палитра:");
+    makeLabel(Consts::PALETTE_LABEL_X, top + Consts::PALETTE_LABEL_Y,
+              Consts::PALETTE_LABEL_W, Consts::PALETTE_LABEL_H,
+              "Цветовая палитра:");
     app.palette = new Fl_Choice(Consts::CHOICE_X, top + Consts::PALETTE_CHOICE_Y,
                                 Consts::CHOICE_W, Consts::CHOICE_H);
     for (const auto& name : Consts::PALETTE_NAMES) {
@@ -93,10 +93,10 @@ int main() {
     app.markers->value(0); // чекбокс не выбран
 
     // создание подсказки по температуре в точке
-    make_label(Consts::HINT_X, top + Consts::HINT_Y, Consts::HINT_W, Consts::HINT_H,
-               "Температура в указанной точке:\n"
-               "(клик правой кнопкой мыши и применить)\n"
-               "(*работает только в методе BOX)");
+    makeLabel(Consts::HINT_X, top + Consts::HINT_Y, Consts::HINT_W, Consts::HINT_H,
+              "Температура в указанной точке:\n"
+              "(клик правой кнопкой мыши и применить)\n"
+              "(*работает только в методе BOX)");
 
     // создание поля вывода температуры в точке
     app.temp_output = new Fl_Output(Consts::PAD, top + Consts::TEMP_OUTPUT_Y,
@@ -125,7 +125,7 @@ int main() {
     //! app.window->callback(cb_window_close); // вопрос при выходе
     app.window->resizable(nullptr);
     app.window->end();
-    layout_window();
+    layoutWindow();
     app.window->show();
 
     const int result = Fl::run();

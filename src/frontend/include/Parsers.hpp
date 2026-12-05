@@ -5,9 +5,9 @@
 
 #include <string>
 
-// Перевод индексов списков в значения бэкенда
-LeoChoo::InterpolationMethods method_from_index(int index);
-LeoChoo::PaletteType palette_from_index(int index);
+// перевод индексов списков в значения бэкенда
+LeoChoo::InterpolationMethods methodFromIndex(int index);
+LeoChoo::PaletteType paletteFromIndex(int index);
 
-// Форматирует температуру с двумя знаками после запятой
-std::string format_temperature(float value);
+// форматирует температуру с двумя знаками после запятой
+std::string formatTemperature(float value);

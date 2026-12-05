@@ -6,24 +6,24 @@
 #include <sstream>
 
 
-// ? Убрать нереализованное?
-LeoChoo::InterpolationMethods method_from_index(int index) {
+// ? убрать нереализованное?
+LeoChoo::InterpolationMethods methodFromIndex(int index) {
     switch (index) { // переводим индекс в enum
-        case Consts::INTERP_LINEAR_INDEX:     // LINEAR
-        case Consts::INTERP_BILINEAR_INDEX:   // BILINEAR
-        case Consts::INTERP_ANTIALIAS_INDEX:  // ANTIALIAS
+        case Consts::INTERP_LINEAR_INDEX:     // linear
+        case Consts::INTERP_BILINEAR_INDEX:   // bilinear
+        case Consts::INTERP_ANTIALIAS_INDEX:  // antialias
             return LeoChoo::InterpolationMethods::BILINEAR;
         default:
             return LeoChoo::InterpolationMethods::NEAREST;
     }
 }
 
-LeoChoo::PaletteType palette_from_index(int index) {
+LeoChoo::PaletteType paletteFromIndex(int index) {
     return index == Consts::PALETTE_IRON_INDEX ? LeoChoo::PaletteType::IRON
                                                : LeoChoo::PaletteType::BLACK_AND_WHITE;
 }
 
-std::string format_temperature(float value) {
+std::string formatTemperature(float value) {
     std::ostringstream out;
     out << std::fixed << std::setprecision(2) << value;
     return out.str();

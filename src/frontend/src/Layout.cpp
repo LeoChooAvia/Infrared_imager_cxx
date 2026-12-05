@@ -12,7 +12,7 @@
 #include <algorithm>
 #include <cmath>
 
-void layout_window() {
+void layoutWindow() {
     if (!app.window) return;
 
     const int width = app.window->w();
