@@ -17,6 +17,7 @@ void layout_window() {
 
     const int width = app.window->w();
     const int height = app.window->h();
+
     if (width <= 0 || height <= 0) return;
 
     if (app.menu_bar) app.menu_bar->resize(0, 0, width, Consts::MENU_H);

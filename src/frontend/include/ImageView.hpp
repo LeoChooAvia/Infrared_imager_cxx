@@ -2,15 +2,17 @@
 
 #include <FL/Fl_Widget.H>
 
-struct AppState;
+#include <cstdint>
 
-// виджет, который рисует текущее изображение и рамку вокруг него
+// виджет, который рисует переданный RGB-буфер и рамку вокруг него
 class ImageView : public Fl_Widget {
 public:
-    ImageView(int x, int y, int w, int h, AppState* state);
+    ImageView(int x, int y, int w, int h);
+
+    void setBuffer(const uint8_t* buffer);
 
     void draw() override;
 
 private:
-    AppState* state_;
+    const uint8_t* buffer_ = nullptr;  // текущий RGB-буфер (им владеет ThermalImage)
 };

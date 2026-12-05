@@ -53,6 +53,8 @@ void cb_open(Fl_Widget*, void*) {
             app.data_min = app.image->getMinTemperature();
             app.data_max = app.image->getMaxTemperature();
 
+            app.image_view->setBuffer(app.image->getImageBuf());
+
             app.min_input->value(format_temperature(app.data_min).c_str());
             app.max_input->value(format_temperature(app.data_max).c_str());
 
@@ -81,7 +83,6 @@ void cb_quit(Fl_Widget*, void*) {
     }
 }*/
 
-// почему-то не работает, хз
 // разворачивание на весь экран
 void cb_fullscreen(Fl_Widget*, void* data) {
     Fl_Window* win = static_cast<Fl_Window*>(data);
@@ -140,6 +141,7 @@ void cb_apply(Fl_Widget*, void*) {
     app.image->setPalette(palette_from_index(app.palette->value()));
     app.image->render(min_value, max_value);
 
+    app.image_view->setBuffer(app.image->getImageBuf());
     app.temp_output->value("");
     app.image_view->redraw();
 }

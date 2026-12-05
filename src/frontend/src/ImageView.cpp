@@ -1,24 +1,26 @@
 #include "ImageView.hpp"
 
-#include "AppState.hpp"
+#include "InterpolationBase.hpp"
 #include "consts.hpp"
 
 #include <FL/Fl_RGB_Image.H>
 #include <FL/fl_draw.H>
 
-ImageView::ImageView(int x, int y, int w, int h, AppState* state)
-    : Fl_Widget(x, y, w, h), state_(state) {
+ImageView::ImageView(int x, int y, int w, int h)
+    : Fl_Widget(x, y, w, h) {
     box(FL_NO_BOX);
 }
+
+void ImageView::setBuffer(const uint8_t* buffer) { buffer_ = buffer; }
 
 void ImageView::draw() {
     fl_push_clip(x(), y(), w(), h());
     fl_color(FL_WHITE);
     fl_rectf(x(), y(), w(), h());
 
-    if (state_ && state_->image && w() > 0 && h() > 0) {
+    if (buffer_ && w() > 0 && h() > 0) {
         Fl_RGB_Image image(
-            state_->image->getImageBuf(),
+            buffer_,
             static_cast<int>(LeoChoo::INTERPOLATION_WIDTH),
             static_cast<int>(LeoChoo::INTERPOLATION_HEIGHT),
             static_cast<int>(LeoChoo::IMAGE_CHANNELS));

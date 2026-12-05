@@ -113,7 +113,7 @@ int main() {
     app.canvas_background->color(FL_WHITE);
 
     // создание области отображения изображения
-    app.image_view = new ImageView(Consts::LEFT_W, top, Consts::CANVAS_W, Consts::CANVAS_H, &app);
+    app.image_view = new ImageView(Consts::LEFT_W, top, Consts::CANVAS_W, Consts::CANVAS_H);
 
     // создание кнопки "Применить"
     app.apply_button = new Fl_Button(Consts::APPLY_X, Consts::APPLY_Y,
@@ -122,7 +122,7 @@ int main() {
     app.apply_button->deactivate();
     app.apply_button->callback(cb_apply);
 
-    //! window.callback(cb_window_close); // вопрос при выходе
+    //! app.window->callback(cb_window_close); // вопрос при выходе
     app.window->resizable(nullptr);
     app.window->end();
     layout_window();
