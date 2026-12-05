@@ -29,9 +29,11 @@ Fl_Box* make_label(int x, int y, int w, int h, const char* text) {
 } // namespace
 
 int main() {
-    app.window = new MainWindow(Consts::WINDOW_W, Consts::WINDOW_H, "Termal Imadger 1.0");
+    app.window = new MainWindow(Consts::WINDOW_W, Consts::WINDOW_H, "Termal Imager 1.0");
     app.window->size_range(Consts::MIN_WINDOW_W, Consts::MIN_WINDOW_H);
+    // fltk привяжет детей автоматически
 
+    // создание меню
     app.menu_bar = new Fl_Menu_Bar(0, 0, Consts::WINDOW_W, Consts::MENU_H);
     app.menu_bar->add("Файл/Открыть", FL_CTRL + 'o', cb_open);  // "/" - уровень вложенности
     app.menu_bar->add("Файл/", 0, nullptr, nullptr, FL_MENU_DIVIDER);
@@ -39,8 +41,9 @@ int main() {
     app.menu_bar->add("Вид/Полный экран", FL_F + 11, cb_fullscreen, app.window);
     app.menu_bar->add("Справка/О программе", 0, cb_about);
 
-    const int top = Consts::MENU_H;
+    const int top = Consts::MENU_H;  // верх левой панели (под меню)
 
+    // создание подписей минимальной и максимальной температуры
     make_label(Consts::TEMP_LABEL_X, top + Consts::TEMP_MIN_Y,
                Consts::TEMP_LABEL_W, Consts::LABEL_H,
                "Минимальная температура:");
@@ -48,60 +51,71 @@ int main() {
                Consts::TEMP_LABEL_W, Consts::LABEL_H,
                "Максимальная температура:");
 
+    // создание полей ввода минимальной и максимальной температуры
     app.min_input = new Fl_Input(Consts::TEMP_INPUT_X, top + Consts::TEMP_MIN_Y,
                                  Consts::TEMP_INPUT_W, Consts::TEMP_INPUT_H);
     app.max_input = new Fl_Input(Consts::TEMP_INPUT_X, top + Consts::TEMP_MAX_Y,
                                  Consts::TEMP_INPUT_W, Consts::TEMP_INPUT_H);
     app.min_input->textsize(Consts::TEXT_SIZE);
     app.max_input->textsize(Consts::TEXT_SIZE);
-    app.min_input->deactivate();
+    app.min_input->deactivate(); // не активны до первого изображения
     app.max_input->deactivate();
 
+    // создание подписи и выбора алгоритма интерполяции
     make_label(Consts::INTERP_LABEL_X, top + Consts::INTERP_LABEL_Y,
                Consts::INTERP_LABEL_W, Consts::INTERP_LABEL_H,
                "Алгоритм интерполяции:");
     app.interpolation = new Fl_Choice(Consts::CHOICE_X, top + Consts::INTERP_CHOICE_Y,
                                       Consts::CHOICE_W, Consts::CHOICE_H);
-    for (const auto& name : Consts::INTERPOLATION_NAMES)
+    for (const auto& name : Consts::INTERPOLATION_NAMES) {
         app.interpolation->add(name.c_str());
+    }
     app.interpolation->value(0);
     app.interpolation->textsize(Consts::TEXT_SIZE);
 
+    // создание подписи и выбора цветовой палитры
     make_label(Consts::PALETTE_LABEL_X, top + Consts::PALETTE_LABEL_Y,
                Consts::PALETTE_LABEL_W, Consts::PALETTE_LABEL_H,
                "Цветовая палитра:");
     app.palette = new Fl_Choice(Consts::CHOICE_X, top + Consts::PALETTE_CHOICE_Y,
                                 Consts::CHOICE_W, Consts::CHOICE_H);
-    app.palette->add("Iron");
-    app.palette->add("black and white");
+    for (const auto& name : Consts::PALETTE_NAMES) {
+        app.palette->add(name.c_str());
+    }
     app.palette->value(0);
     app.palette->textsize(Consts::TEXT_SIZE);
 
+    // создание чекбокса маркеров
     app.markers = new Fl_Check_Button(
         Consts::MARKERS_X, top + Consts::MARKERS_Y, Consts::MARKERS_W, Consts::MARKERS_H,
         "Маркеры максимальной и\nминимальной температуры");
     app.markers->labelsize(Consts::LABEL_SIZE);
-    app.markers->value(1);
+    app.markers->value(0); // чекбокс не выбран
 
+    // создание подсказки по температуре в точке
     make_label(Consts::HINT_X, top + Consts::HINT_Y, Consts::HINT_W, Consts::HINT_H,
                "Температура в указанной точке:\n"
                "(клик правой кнопкой мыши и применить)\n"
                "(*работает только в методе BOX)");
 
+    // создание поля вывода температуры в точке
     app.temp_output = new Fl_Output(Consts::PAD, top + Consts::TEMP_OUTPUT_Y,
                                     Consts::TEMP_OUTPUT_W, Consts::TEMP_OUTPUT_H);
-    app.temp_output->value("None");
+    app.temp_output->value("");
     app.temp_output->textsize(Consts::OUTPUT_TEXT_SIZE);
     app.temp_output->textcolor(FL_BLACK);
     app.temp_output->color(FL_WHITE);
     app.temp_output->align(FL_ALIGN_CENTER);
 
+    // создание фона области изображения
     app.canvas_background = new Fl_Box(Consts::LEFT_W, top, Consts::CANVAS_W, Consts::CANVAS_H);
-    app.canvas_background->box(FL_FLAT_BOX);
+    app.canvas_background->box(FL_FLAT_BOX); // просто залитый прямоугольник
     app.canvas_background->color(FL_WHITE);
 
+    // создание области отображения изображения
     app.image_view = new ImageView(Consts::LEFT_W, top, Consts::CANVAS_W, Consts::CANVAS_H, &app);
 
+    // создание кнопки "Применить"
     app.apply_button = new Fl_Button(Consts::APPLY_X, Consts::APPLY_Y,
                                      Consts::APPLY_W, Consts::APPLY_H, "Применить");
     app.apply_button->labelsize(Consts::TEXT_SIZE);
@@ -114,5 +128,10 @@ int main() {
     layout_window();
     app.window->show();
 
-    return Fl::run();
+    const int result = Fl::run();
+
+    delete app.window;  // удаляет окно и всех его детей
+    app.window = nullptr;
+
+    return result;
 }

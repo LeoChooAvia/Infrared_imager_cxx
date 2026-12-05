@@ -99,4 +99,9 @@ namespace Consts
         "BOX", "LINEAR", "BILINEAR", "CUBIC", "BICUBIC",
         "LANCZOS", "ANTIALIAS", "NEAREST", "HAMMING"
     };
+
+    // --- Названия цветовых палитр ---
+    inline const std::array<std::string, 2> PALETTE_NAMES = {
+        "IRON", "BLACK AND WHITE"
+    };
 } // namespace Consts

@@ -49,7 +49,7 @@ void cb_open(Fl_Widget*, void*) {
             image->setPalette(palette_from_index(app.palette->value()));
             image->render();
 
-            app.image = std::move(image);
+            app.image = std::move(image); // замещаем прошлый image
             app.data_min = app.image->getMinTemperature();
             app.data_max = app.image->getMaxTemperature();
 
@@ -60,7 +60,7 @@ void cb_open(Fl_Widget*, void*) {
             app.max_input->activate();
             app.apply_button->activate();
 
-            app.temp_output->value("None");
+            app.temp_output->value("");
             app.image_view->redraw();
         } catch (const std::exception& error) {
             fl_alert("Не удалось открыть файл:\n%s", error.what());
@@ -140,6 +140,6 @@ void cb_apply(Fl_Widget*, void*) {
     app.image->setPalette(palette_from_index(app.palette->value()));
     app.image->render(min_value, max_value);
 
-    app.temp_output->value("None");
+    app.temp_output->value("");
     app.image_view->redraw();
 }
