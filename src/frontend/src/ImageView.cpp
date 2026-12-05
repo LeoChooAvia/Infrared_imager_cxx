@@ -14,12 +14,12 @@ ImageView::ImageView(int x, int y, int w, int h)
 void ImageView::setBuffer(const uint8_t* buffer) { buffer_ = buffer; }
 
 void ImageView::draw() {
-    fl_push_clip(x(), y(), w(), h());
+    fl_push_clip(x(), y(), w(), h()); // задавание области отсечения
     fl_color(FL_WHITE);
     fl_rectf(x(), y(), w(), h());
 
     if (buffer_ && w() > 0 && h() > 0) {
-        Fl_RGB_Image image(
+        Fl_RGB_Image image( // изображение поверх буфера
             buffer_,
             static_cast<int>(LeoChoo::INTERPOLATION_WIDTH),
             static_cast<int>(LeoChoo::INTERPOLATION_HEIGHT),
@@ -28,6 +28,7 @@ void ImageView::draw() {
         image.draw(x(), y());
     }
 
+    // делает цвет активным и преобразует rgb компоненты в fl_color
     fl_color(fl_rgb_color(Consts::BORDER_R, Consts::BORDER_G, Consts::BORDER_B));
     fl_rect(x() + Consts::BORDER_OFFSET, y() + Consts::BORDER_OFFSET,
             w() - 2 * Consts::BORDER_OFFSET, h() - 2 * Consts::BORDER_OFFSET);

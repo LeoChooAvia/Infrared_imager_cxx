@@ -15,6 +15,7 @@
 void layoutWindow() {
     if (!app.window) return;
 
+    // возвращение актуальной ширины и высоты
     const int width = app.window->w();
     const int height = app.window->h();
 
@@ -38,9 +39,9 @@ void layoutWindow() {
 
     const int view_x = Consts::LEFT_W + (available_w - view_w) / 2;
     const int view_y = Consts::MENU_H + (available_h - view_h) / 2;
-    if (app.image_view)
-        app.image_view->resize(view_x, view_y, view_w, view_h);
+    if (app.image_view) app.image_view->resize(view_x, view_y, view_w, view_h);
 
+    // свдиг кнопки "Применить"
     if (app.apply_button) {
         int button_y = height - Consts::APPLY_BOTTOM;
         const int minimum_y = Consts::MENU_H + Consts::APPLY_MIN_Y;
