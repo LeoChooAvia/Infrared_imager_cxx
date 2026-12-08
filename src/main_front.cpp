@@ -36,6 +36,7 @@ int main() {
     // создание меню
     app.menu_bar = new Fl_Menu_Bar(0, 0, Consts::WINDOW_W, Consts::MENU_H);
     app.menu_bar->add("Файл/Открыть", FL_CTRL + 'o', cb_open);  // "/" - уровень вложенности
+    app.menu_bar->add("Файл/Сохранить как...", FL_CTRL + 's', cb_save);
     app.menu_bar->add("Файл/", 0, nullptr, nullptr, FL_MENU_DIVIDER);
     app.menu_bar->add("Файл/Выйти", FL_CTRL + 'q', cb_quit);
     app.menu_bar->add("Вид/Полный экран", FL_F + 11, cb_fullscreen, app.window);

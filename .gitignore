@@ -16,6 +16,7 @@ compile_commands.json
 
 # generated
 new.png
+*.bmp
 
 # IDE / OS
 .vscode/

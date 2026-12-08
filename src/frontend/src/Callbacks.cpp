@@ -46,8 +46,7 @@ void cb_open(Fl_Widget*, void*) {
 
         try {
             auto image = std::make_unique<LeoChoo::ThermalImage>(filename);
-            image->setInterpolationMethod(
-                methodFromIndex(app.interpolation->value()));
+            image->setInterpolationMethod(methodFromIndex(app.interpolation->value()));
             image->setPalette(paletteFromIndex(app.palette->value()));
             image->render();
 
@@ -70,6 +69,43 @@ void cb_open(Fl_Widget*, void*) {
             fl_alert("Не удалось открыть файл:\n%s", error.what());
         }
     }
+}
+
+void cb_save(Fl_Widget*, void*) {
+    if (!app.image) {
+        fl_message("Сначала откройте файл.");
+        return;
+    }
+
+    Fl_Native_File_Chooser choice;
+    choice.title("Сохранить изображение как BMP");
+    choice.type(Fl_Native_File_Chooser::BROWSE_SAVE_FILE);
+    choice.options(Fl_Native_File_Chooser::SAVEAS_CONFIRM |
+                   Fl_Native_File_Chooser::USE_FILTER_EXT);
+    choice.filter("BMP image\t*.bmp");
+    choice.preset_file("thermal_image.bmp");
+
+    switch(choice.show()) {
+        case 1:
+            return;
+        case -1: {
+            const char* error = choice.errmsg();
+            if (!error || !*error) {
+                error = "Неизвестная ошибка.";
+            }
+            fl_alert("Не удалось открыть диалог сохранения:\n%s", error);
+            return;
+        }
+    }
+
+    const char* filename = choice.filename();
+    if (!filename || !*filename) return;
+
+    if (!app.image->saveToFile(filename)) {
+        fl_alert("Не удалось сохранить изображение:\n%s", filename);
+        return;
+    }
+    fl_message("Изображение сохранено:\n%s", filename);
 }
 
 void cb_quit(Fl_Widget*, void*) {

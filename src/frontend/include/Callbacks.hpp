@@ -4,6 +4,7 @@ class Fl_Widget;
 
 // имена колбэков в snake_case специально (т.к так принято в стиле fltk)
 void cb_open(Fl_Widget*, void*);     // загрузка csv и его показ
+void cb_save(Fl_Widget*, void*);     // сохранение изображения в BMP
 void cb_quit(Fl_Widget*, void*);     // файл->выйти
 void cb_fullscreen(Fl_Widget*, void*);//вид->полный экран
 void cb_about(Fl_Widget*, void*);    // справка->о программе
