@@ -2,6 +2,8 @@
 
 #include "InterpolatedImage.hpp"
 #include "TerminalGraphic.hpp"
+#include "ImageSaver.hpp"
+
 
 #include <string>
 
@@ -16,7 +18,7 @@ namespace LeoChoo
      * raw and normalized matrices (virtual inheritance). Typical flow:
      * load a CSV, optionally change interpolation method / palette, call render().
      */
-    class ThermalImage : public virtual TerminalGraphic, public virtual InterpolatedImage
+    class ThermalImage : public virtual TerminalGraphic, public virtual InterpolatedImage, public virtual ImageSaver
     {
         public:
             /**

@@ -25,7 +25,8 @@
 
 Правила:
 
-- `ThermalImage` — единственный публичный объект для фронтенда (`main.cpp`).
+- `ThermalImage` — единственный публичный объект для фронтенда
+  (`src/main_front.cpp`; консольный пример — `src/main_back.cpp`).
 - Сеттеры (`setInterpolationMethod`, `setPalette`, `readFromFile`) **не
   перерисовывают** — изображение обновляется только через `render()`. Это даёт
   предсказуемый порядок: настроить → render → читать буферы.
@@ -88,7 +89,7 @@ INTERPOLATION_WIDTH  = 32 * 32 = 1024
 INTERPOLATION_HEIGHT = 24 * 32 = 768
 IMAGE_CHANNELS = 3
 
-enum class InterpolationMethods { NEAREST, BILINEAR }   // + BICUBIC (todo)
+enum class InterpolationMethods { NEAREST, BILINEAR, BICUBIC }
 ```
 
 Чисто статические методы, explicit instantiation:
@@ -97,6 +98,7 @@ enum class InterpolationMethods { NEAREST, BILINEAR }   // + BICUBIC (todo)
 template<typename T> Interpolation<T>
   ├─ nearest_interpolate_(src, dst)
   ├─ bilinear_interpolate_(src, dst)
+  ├─ bicubic_interpolate(src, dst)    // STUB: вызывает bilinear
   └─ interpolate_(method, src, dst)   // dispatch
 ```
 
@@ -127,15 +129,19 @@ InterpolatedImage : InterpolatedRawImage, InterpolatedNormalizedImage, ColorPale
 ### 2.7. ColorPalette
 
 ```
-enum class PaletteType { BLACK_AND_WHITE, IRON }
+enum class PaletteType { BLACK_AND_WHITE, IRON, HIGH_CONTRAST }
 
 ColorPalette
-  ├─ setPalette / getPalette
+  ├─ setPalette(type, contrast = 0.5) / getPalette
+  │    // contrast — порог [0,1] для HIGH_CONTRAST (ниже → чёрный,
+  │    // выше → белый); клампится в [0,1]; другими палитрами игнорируется
   └─ colorAt(float v) → {R,G,B}    // 1024-entry constexpr tables
 ```
 
 Таблицы (Black&White, Ironbow) строятся на этапе компиляции (`constexpr`),
 гарантируется `static_assert`. Индекс: `lround(clamp(v,0,1) * 1023)`.
+`HIGH_CONTRAST` таблицей не пользуется: `colorAt` возвращает чёрный/белый
+по сравнению `v` с порогом `contrast_`.
 
 ### 2.8. TerminalGraphic
 
@@ -153,10 +159,22 @@ TerminalGraphic : NormalizedImage, RawImage (both virtual)
 ### 2.9. ThermalImage (фасад)
 
 ```
-ThermalImage : TerminalGraphic, InterpolatedImage (both virtual)
+ThermalImage : TerminalGraphic, InterpolatedImage, ImageSaver (virtual)
   ├─ explicit ThermalImage(path_to_csv)   // readFromFile + render()
-  └─ void render()                         // normalize → 2×interpolate → colorize
+  ├─ void render()                        // normalize → 2×interpolate → colorize
+  └─ void render(min_temperature, max_temperature)  // то же с явным диапазоном
 ```
+
+### 2.10. ImageSaver
+
+```
+ImageSaver : InterpolatedImage (virtual)
+  └─ bool saveToFile(path = "image.bmp")   // RGB-буфер → 24-bit BMP
+```
+
+Пирует `image_buffer_` (после `render()`) в uncompressed BMP: BGR, снизу
+вверх, строки выравниваются по 4 байтам. Возвращает `false` при ошибке
+записи (исключений не бросает).
 
 ## 3. Поток данных
 
@@ -181,7 +199,7 @@ ThermalImage : TerminalGraphic, InterpolatedImage (both virtual)
           │                            image_buffer_ (RGB, 2.36 MB)
           │                                   │
           │                                   ▼ getImageBuf()
-          └──► fltk widget (ImageBuf)   getBufSize() / getMinMaxTemperature()
+          └──► fltk widget (ImageBuf)   getBufSize() / getMinTemperature() / getMaxTemperature()
 ```
 
 ## 4. API фронтенда (контракты)
@@ -203,6 +221,12 @@ size_t sz    = ti.getBufSize();
 const float* temps = ti.getRawBuf();      // 1024x768 floats
 float min_t = ti.getMinTemperature();
 float max_t = ti.getMaxTemperature();
+
+// Явный диапазон нормализации (легенда/пережатие палитры)
+ti.render(min_t, max_t);
+
+// Сохранение текущего буфера в BMP
+ti.saveToFile("image.bmp");               // true/false, без исключений
 
 // Новый кадр
 ti.readFromFile("new.csv");               //бросает runtime_error
@@ -265,7 +289,8 @@ getImageBuf()       ──► return image_buffer_.data()
 
 ## 8. Будущие улучшения (не входят в текущую фазу)
 
-- `BICUBIC` метод интерполяции (токен уже есть в enum, отметка `// добовить BICUBIC`).
+- `BICUBIC` метод интерполяции (токен есть в enum, `bicubic_interpolate`
+  реализован как заглушка → bilinear).
 - `Matrix*` переименование типов (`@todo` в `ImageBase.hpp`).
 - Уникальная нормализация (`normalized_arr_` как `vector`, как интерполированный кадр).
 - Легенда температур (min/max уже доступны через getters).

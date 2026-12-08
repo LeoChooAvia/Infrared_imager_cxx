@@ -10,6 +10,8 @@ namespace LeoChoo
     {
         /// Number of color entries in every palette.
         constexpr int PALETTE_SIZE = 1024;
+        constexpr std::array<uint8_t, 3> kBlack{0, 0, 0};
+        constexpr std::array<uint8_t, 3> kWhite{255, 255, 255};
 
         /// Lookup table: PALETTE_SIZE entries of {R, G, B}.
         using Palette = std::array<std::array<uint8_t, 3>, PALETTE_SIZE>;
@@ -82,9 +84,10 @@ namespace LeoChoo
                       && palette_iron[PALETTE_SIZE - 1][1] == 255 && palette_iron[PALETTE_SIZE - 1][2] == 255);
     } // namespace
 
-    void ColorPalette::setPalette(PaletteType type)
+    void ColorPalette::setPalette(PaletteType type, float contrast)
     {
         palette_type_ = type;
+        contrast_ = contrast < 0.0f ? 0.0f : (contrast > 1.0f ? 1.0f : contrast);
     }
 
     PaletteType ColorPalette::getPalette() const
@@ -96,6 +99,11 @@ namespace LeoChoo
     {
         const float v = normalized < 0.0f ? 0.0f : (normalized > 1.0f ? 1.0f : normalized);
         const auto idx = static_cast<std::size_t>(std::lround(v * (PALETTE_SIZE - 1)));
-        return palette_type_ == PaletteType::IRON ? palette_iron[idx] : palette_black_and_white[idx];
+        if(palette_type_ == PaletteType::IRON)
+            return palette_iron[idx];
+        if(palette_type_ == PaletteType::BLACK_AND_WHITE)
+            return palette_black_and_white[idx];
+        else
+            return v < contrast_ ? kBlack : kWhite; // HIGH_CONTRAST
     }
 } // namespace LeoChoo

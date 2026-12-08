@@ -14,7 +14,8 @@ namespace LeoChoo
     enum class PaletteType
     {
         BLACK_AND_WHITE,
-        IRON
+        IRON,
+        HIGH_CONTRAST,
     };
 
     /**
@@ -31,9 +32,12 @@ namespace LeoChoo
             /**
              * @brief Selects the palette used by subsequent colorization.
              * @param type Palette to use.
+             * @param contrast Border value in [0, 1] used by the HIGH_CONTRAST palette
+             *        (values below it map to black, above to white); clamped to [0, 1].
+             *        Ignored by other palettes.
              * @note Does not recolor the image by itself; call ThermalImage::render().
              */
-            void setPalette(PaletteType type);
+            void setPalette(PaletteType type, float contrast = 0.5);
 
             /// @return The currently selected palette.
             PaletteType getPalette() const;
@@ -49,6 +53,8 @@ namespace LeoChoo
 
             /// Currently selected palette (default: BLACK_AND_WHITE).
             PaletteType palette_type_{PaletteType::BLACK_AND_WHITE};
+
+            float contrast_{0.5};   // border для HIGH_CONTRAST, [0, 1]
     };
 
 } // namespace LeoChoo
