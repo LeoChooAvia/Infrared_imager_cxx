@@ -39,6 +39,14 @@ namespace LeoChoo
     }
 
     template<typename T>
+    void Interpolation<T>::bicubic_interpolate(const T* source_arr, T* dest_arr)
+    {
+        // TODO
+        // времменная заглушка 
+        bilinear_interpolate_(source_arr, dest_arr);
+    }
+
+    template<typename T>
     void Interpolation<T>::interpolate_(InterpolationMethods method, const T* source_arr, T* dest_arr)
     {
         switch(method)
@@ -46,7 +54,11 @@ namespace LeoChoo
             case InterpolationMethods::BILINEAR:
                 bilinear_interpolate_(source_arr, dest_arr);
                 break;
+            case InterpolationMethods::BICUBIC:
+                bicubic_interpolate(source_arr, dest_arr);
             case InterpolationMethods::NEAREST:
+                nearest_interpolate_(source_arr, dest_arr);
+                break;
             default:
                 nearest_interpolate_(source_arr, dest_arr);
                 break;

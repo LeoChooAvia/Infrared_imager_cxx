@@ -41,6 +41,8 @@ namespace LeoChoo
              */
             static void bilinear_interpolate_(const T* source_arr, T* dest_arr);
 
+            static void bicubic_interpolate(const T* source_arr, T* dest_arr);
+
             /**
              * @brief Dispatches to the algorithm selected by @p method.
              * @param method Interpolation algorithm (unknown values fall back to NEAREST).

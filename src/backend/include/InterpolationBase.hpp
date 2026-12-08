@@ -43,7 +43,8 @@ namespace LeoChoo
         /// Each raw cell becomes a flat INTERPOLATION_K x INTERPOLATION_K block.
         NEAREST,
         /// Smooth transition between neighbouring cells.
-        BILINEAR
-        // добовить BICUBIC
+        BILINEAR,
+        // bicubic interpolation
+        BICUBIC
     };
 } // namespace LeoChoo
