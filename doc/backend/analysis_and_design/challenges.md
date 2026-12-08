@@ -96,11 +96,12 @@ static_assert(palette_iron[0][0] == 0 && palette_iron[PALETTE_SIZE - 1][0] == 25
 
 // ColorPalette.hpp — слой, независимый от наследования
 struct ColorPalette {
-    void setPalette(PaletteType type);
+    void setPalette(PaletteType type, float contrast = 0.5f);
     PaletteType getPalette() const;
 protected:
     const std::array<uint8_t,3>& colorAt(float normalized) const;
     PaletteType palette_type_{PaletteType::BLACK_AND_WHITE};
+    float contrast_{0.5f};   // порог [0,1] для HIGH_CONTRAST
 };
 ```
 
@@ -239,7 +240,7 @@ normalize()
 
 RGB-буфер (~2.36 МБ) и оба интерполированных массива (1024×768×4 байта)
 хранятся в `std::vector` — поэтому объект `ThermalImage` безопасно держать
-на стеке (`main.cpp`: `ThermalImage ti{"path"}`). Это важное условие API.
+на стеке (`main_back.cpp`: `ThermalImage ti{"path"}`). Это важное условие API.
 
 ## Резюме
 

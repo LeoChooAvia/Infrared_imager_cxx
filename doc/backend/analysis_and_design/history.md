@@ -1,8 +1,8 @@
 # История создания бэкенда «Infrared Imager CXX»
 
-Составлено по `git log`/`git show`. Восемь коммитов охватывают историю бэкенда;
-остальные коммиты (README, `.vscode`, doc/GUI) не касаются бэкенда — они
-упомянуты как контекст. Автор всех коммитов — Lev Chuvashov.
+Составлено по `git log`/`git show`. Охватывает историю бэкенда и фронтенда;
+коммиты, не касающиеся кода (README, `.vscode`, doc), упомянуты как контекст.
+Автор всех коммитов — Lev Chuvashov.
 
 ## Лента коммитов бэкенда
 
@@ -71,7 +71,7 @@
     │
     └─ единый getImageBuf() для RGB-буфера
     ▼
- 2026-12-04  53e014a  Backend v0.1  (текущий артефакт)
+ 2026-12-04  53e014a  Backend v0.1
     │
     ├─ Image.hpp → ImageBase.hpp
     ├─ NormalizedImage.hpp / RawImage.hpp (новые слои)
@@ -83,6 +83,40 @@
     ├─ 5 .cpp-файлов (InterpolatedImage, InterpolatedRawImage, Interpolation, NormalizedImage, RawImage, ColorPalette, InterpolatedImage, TerminalGraphic, ThermalImage)
     ├─ getImageBuf() (единый интерфейс рендера)
     └─ main.cpp — пример использования бэкенда (pipeline от загрузки до стрелки)
+    ▼
+ 2026-12-04  ff38de9  Added backend doc
+    │
+    └─ doc/backend/analysis_and_design/ (analysis, design, history, challenges)
+    ▼
+ 2026-12-04  30becbe..11eea58  Frontend: переход на InterpolatedImage и реструктуризация
+    │
+    ├─ 30becbe  use InterpolatedImage in primary completed frontend
+    ├─ 40a9d28  move constants to separated file (consts.hpp)
+    ├─ 11eea58  restructure frontend (MainWindow/AppState/ImageView/Callbacks/Layout/Parsers)
+    ▼
+ 2026-12-05  d8dcc95..822e139  Наведение порядка во фронтенде
+    │
+    ├─ d8dcc95  start to change c-str using
+    ├─ 84f60b2  change comments and remove useless includes
+    ├─ 7ebc9a2  delete class which was created for one method
+    ├─ 92db694  move interpolation_names to constants
+    ├─ cdff021  tidy frontend constants and clean up window
+    ├─ 4ece29a  decouple ImageView from AppState
+    └─ 822e139  unify frontend naming and comment style
+    ▼
+ 2026-12-05  8ff7ad5  split build into backend and frontend targets
+    │
+    ├─ CMakeLists.txt — таргеты Thermal_back / Thermal_front, FLTK только фронту
+    └─ src/main.cpp → src/main_back.cpp + src/main_front.cpp
+    ▼
+ 2026-12-08  06c2ef5  Added HIGH_CONTRAST pallete
+    │
+    ├─ ColorPalette: третья палитра (жёсткая развилка по порогу contrast)
+    └─ setPalette(PaletteType, float contrast)
+    ▼
+ 2026-12-08  32d8ff2  Added ImageSaver   (текущий артефакт)
+    │
+    └─ ImageSaver::saveToFile() — сохранение RGB-буфера в 24-bit BMP
 ```
 
 ## По этапам
@@ -119,6 +153,21 @@
 - `main.cpp` — пример использования (load → render → getImageBuf → getRawBuf →
   getMin/MaxTemperature → reload).
 
+### Этап 6 — Фронтенд на FLTK (2026-12-04/05, 30becbe..822e139)
+- Переход фронтенда на бэкенд-фасад `InterpolatedImage`/`ThermalImage`
+  (zero-copy RGB-буфер через `ImageView::setBuffer`).
+- Реструктуризация: `MainWindow`, `AppState` (единое состояние), `ImageView`,
+  `Callbacks`, `Layout` (пересчёт раскладки при resize), `Parsers` (индексы
+  списков → enum бэкенда), `consts.hpp` (все размеры/имена).
+- Разделение сборки на таргеты `Thermal_back`/`Thermal_front` (8ff7ad5);
+  `main.cpp` разделён на `main_back.cpp` и `main_front.cpp`.
+
+### Этап 7 — Расширения бэкенда (2026-12-08, 06c2ef5 / 32d8ff2)
+- `HIGH_CONTRAST` — третья палитра: жёсткая развилка по порогу `contrast`
+  ([0,1], клампится; `setPalette(PaletteType, float contrast)`).
+- `ImageSaver` — сохранение текущего RGB-буфера в uncompressed 24-bit BMP
+  (`saveToFile(path)`; strong-гарантия не требуется, пишет из буфера на месте).
+
 ## Архитектурная эволюция бэкенда
 
 ```
@@ -149,11 +198,14 @@
 | 11.30→12.01 | TerminalGraphic (printX); исправление normalize() |
 | 12.01→12.03 | Палитры ASCII/UNICODE; короткая ASCII-палитра |
 | 12.03 | Интерполяция (NEAREST/BILINEAR), Image.hpp, ColorPalette |
-| 12.04 | Doxygen; getImageBuf(); Backend v0.1 (полная иерархия) |
+| 12.04 | Doxygen; getImageBuf(); Backend v0.1 (полная иерархия); доки |
+| 12.04→12.05 | Фронтенд на FLTK: реструктуризация, consts, split-таргеты |
+| 12.08 | HIGH_CONTRAST-палитра; ImageSaver (BMP) |
 
 ## Примечания
 
 - Все коммиты — Lev Chuvashov; релизная точка v0.1 — это имя коммита `53e014a`,
   тегов и веток нет.
-- `doc/analysis_and_design/` (анализ, проектирование, history) была создана
-  после завершения Backend v0.1 (2026-12-04).
+- `doc/backend/analysis_and_design/` (анализ, проектирование, history) была
+  создана после завершения Backend v0.1 (2026-12-04, ff38de9).
+- Описание FLTK-фронтенда — в `doc/frontend/GUI_DESCRIPTION.md`.

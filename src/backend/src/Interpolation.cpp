@@ -56,6 +56,7 @@ namespace LeoChoo
                 break;
             case InterpolationMethods::BICUBIC:
                 bicubic_interpolate(source_arr, dest_arr);
+                break;
             case InterpolationMethods::NEAREST:
                 nearest_interpolate_(source_arr, dest_arr);
                 break;

@@ -41,6 +41,12 @@ namespace LeoChoo
              */
             static void bilinear_interpolate_(const T* source_arr, T* dest_arr);
 
+            /**
+             * @brief Bicubic interpolation (STUB).
+             * @param source_arr Source matrix, RAW_HEIGHT * RAW_WIDTH elements, row-major.
+             * @param dest_arr Destination matrix, INTERPOLATION_HEIGHT * INTERPOLATION_WIDTH elements, row-major.
+             * @note Currently not implemented: falls back to bilinear interpolation.
+             */
             static void bicubic_interpolate(const T* source_arr, T* dest_arr);
 
             /**
