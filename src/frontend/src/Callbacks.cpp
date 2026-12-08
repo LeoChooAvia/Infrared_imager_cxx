@@ -97,6 +97,7 @@ void cb_about(Fl_Widget*, void*) {
                Consts::GRID_W, Consts::GRID_H);
 }
 
+// кнопка "Применить"
 void cb_apply(Fl_Widget*, void*) {
     if (!app.image) return;
 

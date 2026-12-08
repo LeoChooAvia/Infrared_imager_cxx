@@ -9,7 +9,7 @@ class ImageView : public Fl_Widget {
 public:
     ImageView(int x, int y, int w, int h);
 
-    void setBuffer(const uint8_t* buffer);
+    void setBuffer(const uint8_t* buffer); //вот тут лежит картинка, запомни адрес
 
     void draw() override;
 
