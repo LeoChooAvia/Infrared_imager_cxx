@@ -12,6 +12,7 @@
 #include <FL/Fl_Input.H>
 #include <FL/Fl_Native_File_Chooser.H>
 #include <FL/Fl_Output.H>
+#include <FL/Fl_Value_Slider.H>
 #include <FL/Fl_Window.H>
 #include <FL/fl_ask.H>
 
@@ -26,6 +27,17 @@ namespace { // анонимное пространство имён
 bool confirmQuit() {
     return fl_choice("Выйти из программы?", "Отмена", "Выйти", nullptr)
            == Consts::CONFIRM_QUIT_BUTTON; // справа налево
+}
+
+void updateContrast() {
+    if (!app.contrast_slider) return;
+
+    if (app.image && app.palette &&
+        app.palette->value() == Consts::PALETTE_HIGH_CONTRAST_INDEX) {
+            app.contrast_slider->activate();
+            return;
+    }
+    app.contrast_slider->deactivate();
 }
 
 } // namespace
@@ -46,8 +58,11 @@ void cb_open(Fl_Widget*, void*) {
 
         try {
             auto image = std::make_unique<LeoChoo::ThermalImage>(filename);
+
+            // запись в image
             image->setInterpolationMethod(methodFromIndex(app.interpolation->value()));
-            image->setPalette(paletteFromIndex(app.palette->value()));
+            image->setPalette(paletteFromIndex(app.palette->value()),
+                            static_cast<float>(app.contrast_slider->value()));
             image->render();
 
             app.image = std::move(image); // замещаем прошлый image
@@ -62,6 +77,7 @@ void cb_open(Fl_Widget*, void*) {
             app.min_input->activate();
             app.max_input->activate();
             app.apply_button->activate();
+            updateContrast();
 
             app.temp_output->value("");
             app.image_view->redraw();
@@ -133,6 +149,26 @@ void cb_about(Fl_Widget*, void*) {
                Consts::GRID_W, Consts::GRID_H);
 }
 
+void cb_palette_changed(Fl_Widget*, void*) {
+    updateContrast();
+}
+
+void cb_contrast_slider(Fl_Widget*, void*) {
+    if (!app.image || !app.image_view || !app.contrast_slider || !app.palette ||
+        app.palette->value() != Consts::PALETTE_HIGH_CONTRAST_INDEX) {
+            return;
+    }
+
+    const float min_value = app.image->getMinTemperature();
+    const float max_value = app.image->getMaxTemperature();
+    app.image->setPalette(LeoChoo::PaletteType::HIGH_CONTRAST,
+                          static_cast<float>(app.contrast_slider->value()));
+    app.image->render(min_value, max_value);
+
+    app.image_view->setBuffer(app.image->getImageBuf());
+    app.image_view->redraw();
+}
+
 // кнопка "Применить"
 void cb_apply(Fl_Widget*, void*) {
     if (!app.image) return;
@@ -177,7 +213,8 @@ void cb_apply(Fl_Widget*, void*) {
     }
 
     app.image->setInterpolationMethod(methodFromIndex(app.interpolation->value()));
-    app.image->setPalette(paletteFromIndex(app.palette->value()));
+    app.image->setPalette(paletteFromIndex(app.palette->value()),
+                          static_cast<float>(app.contrast_slider->value()));
     app.image->render(min_value, max_value);
 
     app.image_view->setBuffer(app.image->getImageBuf());

@@ -73,6 +73,20 @@ namespace Consts
     inline constexpr int TEMP_OUTPUT_W = 245;    // ширина поля вывода
     inline constexpr int TEMP_OUTPUT_H = 50;     // высота поля вывода
 
+    // порог палитры HIGH_CONTRAST
+    inline constexpr int CONTRAST_LABEL_X = 5;
+    inline constexpr int CONTRAST_LABEL_Y = 310;
+    inline constexpr int CONTRAST_LABEL_W = 245;
+    inline constexpr int CONTRAST_LABEL_H = 20;
+    inline constexpr int CONTRAST_SLIDER_X = 5;
+    inline constexpr int CONTRAST_SLIDER_Y = 335;
+    inline constexpr int CONTRAST_SLIDER_W = 245;
+    inline constexpr int CONTRAST_SLIDER_H = 25;
+    inline constexpr double CONTRAST_MIN = 0.0;
+    inline constexpr double CONTRAST_MAX = 1.0;
+    inline constexpr double CONTRAST_STEP = 0.01;
+    inline constexpr double CONTRAST_DEFAULT = 0.5;
+
     // кнопка "Применить"
     inline constexpr int APPLY_X = 5;        // x кнопки
     inline constexpr int APPLY_Y = 400;      // y кнопки по умолчанию

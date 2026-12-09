@@ -6,6 +6,7 @@
 #include <FL/Fl_Choice.H>
 #include <FL/Fl_Input.H>
 #include <FL/Fl_Output.H>
+#include <FL/Fl_Value_Slider.H>
 
 #include "AppState.hpp"
 #include "Callbacks.hpp"
@@ -85,6 +86,7 @@ int main() {
     }
     app.palette->value(0);
     app.palette->textsize(Consts::TEXT_SIZE);
+    app.palette->callback(cb_palette_changed);
 
     // создание чекбокса маркеров
     app.markers = new Fl_Check_Button(
@@ -107,6 +109,21 @@ int main() {
     app.temp_output->textcolor(FL_BLACK);
     app.temp_output->color(FL_WHITE);
     app.temp_output->align(FL_ALIGN_CENTER);
+
+    makeLabel(Consts::CONTRAST_LABEL_X, top + Consts::CONTRAST_LABEL_Y,
+                Consts::CONTRAST_LABEL_W, Consts::CONTRAST_LABEL_H,
+                "Порог HIGH_CONTRAST (0–1):");
+    app.contrast_slider = new Fl_Value_Slider(
+                Consts::CONTRAST_SLIDER_X, top + Consts::CONTRAST_SLIDER_Y,
+                Consts::CONTRAST_SLIDER_W, Consts::CONTRAST_SLIDER_H);
+    app.contrast_slider->type(FL_HOR_NICE_SLIDER);
+    app.contrast_slider->bounds(Consts::CONTRAST_MIN, Consts::CONTRAST_MAX);
+    app.contrast_slider->step(Consts::CONTRAST_STEP);
+    app.contrast_slider->value(Consts::CONTRAST_DEFAULT);
+    app.contrast_slider->textsize(Consts::TEXT_SIZE);
+    app.contrast_slider->when(FL_WHEN_CHANGED);
+    app.contrast_slider->callback(cb_contrast_slider);
+    app.contrast_slider->deactivate();
 
     // создание фона области изображения
     app.canvas_background = new Fl_Box(Consts::LEFT_W, top, Consts::CANVAS_W, Consts::CANVAS_H);
