@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="920" viewBox="0 0 1320 920" role="img" aria-labelledby="title desc">
+  <title id="title">Потоки событий frontend</title>
+  <desc id="desc">Основные пользовательские операции и обмен между FLTK, frontend и ThermalImage</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #172b3a; }
+      .title { font-size: 26px; font-weight: 700; }
+      .lane { font-size: 18px; font-weight: 700; }
+      .body { font-size: 14px; }
+      .small { font-size: 12px; }
+      .box { stroke-width: 2; rx: 12; }
+      .edge-line { stroke: #526579; stroke-width: 2; fill: none; }
+      .edge-head { fill: #526579; }
+    </style>
+  </defs>
+  <rect width="1320" height="920" fill="#f7f9fc"/>
+  <text x="660" y="42" text-anchor="middle" class="title">Frontend: пользовательские потоки</text>
+
+  <rect x="35" y="68" width="1250" height="180" rx="18" fill="#edf4fb" stroke="#7696b3" stroke-width="2"/>
+  <text x="65" y="98" class="lane">Открытие CSV и первый кадр</text>
+  <rect x="65" y="124" width="165" height="75" class="box" fill="#ffffff" stroke="#7696b3"/>
+  <text x="147" y="153" text-anchor="middle" class="body">Файл → Открыть</text>
+  <text x="147" y="178" text-anchor="middle" class="small">native chooser</text>
+  <rect x="270" y="124" width="190" height="75" class="box" fill="#ffffff" stroke="#7696b3"/>
+  <text x="365" y="153" text-anchor="middle" class="body">cb_open</text>
+  <text x="365" y="178" text-anchor="middle" class="small">создать ThermalImage</text>
+  <rect x="500" y="124" width="210" height="75" class="box" fill="#fff2d6" stroke="#c39138"/>
+  <text x="605" y="153" text-anchor="middle" class="body">readFromFile + render</text>
+  <text x="605" y="178" text-anchor="middle" class="small">начально NEAREST</text>
+  <rect x="750" y="124" width="220" height="75" class="box" fill="#fff2d6" stroke="#c39138"/>
+  <text x="860" y="153" text-anchor="middle" class="body">настройки UI + render</text>
+  <text x="860" y="178" text-anchor="middle" class="small">диапазон / палитра / метод</text>
+  <rect x="1010" y="124" width="235" height="75" class="box" fill="#e5f5ee" stroke="#4b9672"/>
+  <text x="1127" y="153" text-anchor="middle" class="body">setBuffer + redraw</text>
+  <text x="1127" y="178" text-anchor="middle" class="small">ImageView::draw</text>
+
+  <rect x="35" y="270" width="1250" height="145" rx="18" fill="#f2ecf8" stroke="#8b6bb1" stroke-width="2"/>
+  <text x="65" y="300" class="lane">Apply: температурный диапазон и выбранные настройки</text>
+  <rect x="95" y="325" width="220" height="62" class="box" fill="#ffffff" stroke="#8b6bb1"/>
+  <text x="205" y="352" text-anchor="middle" class="body">ввод min/max</text>
+  <text x="205" y="374" text-anchor="middle" class="small">stof · finite · max &gt; min</text>
+  <rect x="390" y="325" width="245" height="62" class="box" fill="#ffffff" stroke="#8b6bb1"/>
+  <text x="512" y="352" text-anchor="middle" class="body">cb_apply → render(min,max)</text>
+  <text x="512" y="374" text-anchor="middle" class="small">настройки + пересчёт буферов</text>
+  <rect x="710" y="325" width="220" height="62" class="box" fill="#e5f5ee" stroke="#4b9672"/>
+  <text x="820" y="352" text-anchor="middle" class="body">обновить RGB-буфер</text>
+  <text x="820" y="374" text-anchor="middle" class="small">указатель тот же</text>
+  <rect x="1005" y="325" width="220" height="62" class="box" fill="#e5f5ee" stroke="#4b9672"/>
+  <text x="1115" y="352" text-anchor="middle" class="body">ImageView::redraw()</text>
+  <text x="1115" y="374" text-anchor="middle" class="small">без ручного вызова draw()</text>
+
+  <rect x="35" y="438" width="610" height="190" rx="18" fill="#fff7e6" stroke="#c39138" stroke-width="2"/>
+  <text x="65" y="468" class="lane">Порог HIGH_CONTRAST</text>
+  <rect x="65" y="495" width="155" height="72" class="box" fill="#ffffff" stroke="#c39138"/>
+  <text x="142" y="524" text-anchor="middle" class="body">слайдер</text>
+  <text x="142" y="548" text-anchor="middle" class="small">0..1 · шаг 0.01</text>
+  <rect x="265" y="495" width="170" height="72" class="box" fill="#ffffff" stroke="#c39138"/>
+  <text x="350" y="524" text-anchor="middle" class="body">setPalette()</text>
+  <text x="350" y="548" text-anchor="middle" class="small">сохранить min/max</text>
+  <rect x="480" y="495" width="135" height="72" class="box" fill="#e5f5ee" stroke="#4b9672"/>
+  <text x="547" y="524" text-anchor="middle" class="body">render()</text>
+  <text x="547" y="548" text-anchor="middle" class="small">redraw()</text>
+  <text x="340" y="600" text-anchor="middle" class="small">callback идёт при движении ползунка</text>
+
+  <rect x="675" y="438" width="610" height="190" rx="18" fill="#eaf4f8" stroke="#4b879b" stroke-width="2"/>
+  <text x="705" y="468" class="lane">Правый клик: температура точки</text>
+  <rect x="705" y="495" width="150" height="72" class="box" fill="#ffffff" stroke="#4b879b"/>
+  <text x="780" y="524" text-anchor="middle" class="body">FL_PUSH</text>
+  <text x="780" y="548" text-anchor="middle" class="small">правая кнопка</text>
+  <rect x="890" y="495" width="170" height="72" class="box" fill="#ffffff" stroke="#4b879b"/>
+  <text x="975" y="524" text-anchor="middle" class="body">проверить метод</text>
+  <text x="975" y="548" text-anchor="middle" class="small">только NEAREST</text>
+  <rect x="1095" y="495" width="160" height="72" class="box" fill="#e5f5ee" stroke="#4b9672"/>
+  <text x="1175" y="524" text-anchor="middle" class="body">getRawBuf()</text>
+  <text x="1175" y="548" text-anchor="middle" class="small">обновить Fl_Output</text>
+  <text x="975" y="600" text-anchor="middle" class="small">при BILINEAR показывается fl_alert</text>
+
+  <rect x="35" y="650" width="610" height="190" rx="18" fill="#eff5ee" stroke="#6b9561" stroke-width="2"/>
+  <text x="65" y="680" class="lane">Маркеры min/max</text>
+  <rect x="65" y="707" width="155" height="72" class="box" fill="#ffffff" stroke="#6b9561"/>
+  <text x="142" y="736" text-anchor="middle" class="body">чекбокс</text>
+  <text x="142" y="760" text-anchor="middle" class="small">callback после клика</text>
+  <rect x="265" y="707" width="170" height="72" class="box" fill="#ffffff" stroke="#6b9561"/>
+  <text x="350" y="736" text-anchor="middle" class="body">setMarkersVisible</text>
+  <text x="350" y="760" text-anchor="middle" class="small">только NEAREST</text>
+  <rect x="480" y="707" width="135" height="72" class="box" fill="#e5f5ee" stroke="#4b9672"/>
+  <text x="547" y="736" text-anchor="middle" class="body">redraw()</text>
+  <text x="547" y="760" text-anchor="middle" class="small">без render()</text>
+  <text x="340" y="812" text-anchor="middle" class="small">min: синий · max: красный · общая ячейка: фиолетовая</text>
+
+  <rect x="675" y="650" width="610" height="190" rx="18" fill="#fbeeed" stroke="#bb5b57" stroke-width="2"/>
+  <text x="705" y="680" class="lane">Save As</text>
+  <rect x="705" y="707" width="160" height="72" class="box" fill="#ffffff" stroke="#bb5b57"/>
+  <text x="785" y="736" text-anchor="middle" class="body">BMP chooser</text>
+  <text x="785" y="760" text-anchor="middle" class="small">подтвердить overwrite</text>
+  <rect x="910" y="707" width="180" height="72" class="box" fill="#ffffff" stroke="#bb5b57"/>
+  <text x="1000" y="736" text-anchor="middle" class="body">saveToFile(path)</text>
+  <text x="1000" y="760" text-anchor="middle" class="small">24-bit BMP</text>
+  <rect x="1135" y="707" width="125" height="72" class="box" fill="#ffffff" stroke="#bb5b57"/>
+  <text x="1197" y="736" text-anchor="middle" class="body">1024×768</text>
+  <text x="1197" y="760" text-anchor="middle" class="small">без оверлеев</text>
+
+  <line x1="230" y1="162" x2="260" y2="162" class="edge-line"/>
+  <polygon points="260,156 270,162 260,168" class="edge-head"/>
+  <line x1="460" y1="162" x2="490" y2="162" class="edge-line"/>
+  <polygon points="490,156 500,162 490,168" class="edge-head"/>
+  <line x1="710" y1="162" x2="740" y2="162" class="edge-line"/>
+  <polygon points="740,156 750,162 740,168" class="edge-head"/>
+  <line x1="970" y1="162" x2="1000" y2="162" class="edge-line"/>
+  <polygon points="1000,156 1010,162 1000,168" class="edge-head"/>
+
+  <line x1="315" y1="356" x2="380" y2="356" class="edge-line"/>
+  <polygon points="380,350 390,356 380,362" class="edge-head"/>
+  <line x1="635" y1="356" x2="700" y2="356" class="edge-line"/>
+  <polygon points="700,350 710,356 700,362" class="edge-head"/>
+  <line x1="930" y1="356" x2="995" y2="356" class="edge-line"/>
+  <polygon points="995,350 1005,356 995,362" class="edge-head"/>
+
+  <line x1="220" y1="531" x2="255" y2="531" class="edge-line"/>
+  <polygon points="255,525 265,531 255,537" class="edge-head"/>
+  <line x1="435" y1="531" x2="470" y2="531" class="edge-line"/>
+  <polygon points="470,525 480,531 470,537" class="edge-head"/>
+  <line x1="855" y1="531" x2="880" y2="531" class="edge-line"/>
+  <polygon points="880,525 890,531 880,537" class="edge-head"/>
+  <line x1="1060" y1="531" x2="1085" y2="531" class="edge-line"/>
+  <polygon points="1085,525 1095,531 1085,537" class="edge-head"/>
+
+  <line x1="220" y1="743" x2="255" y2="743" class="edge-line"/>
+  <polygon points="255,737 265,743 255,749" class="edge-head"/>
+  <line x1="435" y1="743" x2="470" y2="743" class="edge-line"/>
+  <polygon points="470,737 480,743 470,749" class="edge-head"/>
+  <line x1="865" y1="743" x2="900" y2="743" class="edge-line"/>
+  <polygon points="900,737 910,743 900,749" class="edge-head"/>
+  <line x1="1090" y1="743" x2="1125" y2="743" class="edge-line"/>
+  <polygon points="1125,737 1135,743 1125,749" class="edge-head"/>
+</svg>

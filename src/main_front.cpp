@@ -15,6 +15,7 @@
 #include "MainWindow.hpp"
 #include "consts.hpp"
 
+// хранит указатели на виджеты
 AppState app;
 
 namespace {
