@@ -1,10 +1,10 @@
 #include <FL/Fl.H>
-#include <FL/Fl_Menu_Bar.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Check_Button.H>
 #include <FL/Fl_Choice.H>
 #include <FL/Fl_Input.H>
+#include <FL/Fl_Menu_Bar.H>
 #include <FL/Fl_Output.H>
 #include <FL/Fl_Value_Slider.H>
 
@@ -23,11 +23,11 @@ namespace {
 Fl_Box* makeLabel(int x, int y, int w, int h, const char* text) {
     Fl_Box* box = new Fl_Box(x, y, w, h, text);
     box->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
-    box->labelsize(Consts::LABEL_SIZE); 
+    box->labelsize(Consts::LABEL_SIZE);
     return box;
 }
 
-} // namespace
+}  // namespace
 
 int main() {
     app.window = new MainWindow(Consts::WINDOW_W, Consts::WINDOW_H, "Termal Imager 1.0");
@@ -46,29 +46,26 @@ int main() {
     const int top = Consts::MENU_H;  // верх левой панели (под меню)
 
     // создание подписей минимальной и максимальной температуры
-    makeLabel(Consts::TEMP_LABEL_X, top + Consts::TEMP_MIN_Y,
-              Consts::TEMP_LABEL_W, Consts::LABEL_H,
+    makeLabel(Consts::TEMP_LABEL_X, top + Consts::TEMP_MIN_Y, Consts::TEMP_LABEL_W, Consts::LABEL_H,
               "Минимальная температура:");
-    makeLabel(Consts::TEMP_LABEL_X, top + Consts::TEMP_MAX_Y,
-              Consts::TEMP_LABEL_W, Consts::LABEL_H,
+    makeLabel(Consts::TEMP_LABEL_X, top + Consts::TEMP_MAX_Y, Consts::TEMP_LABEL_W, Consts::LABEL_H,
               "Максимальная температура:");
 
     // создание полей ввода минимальной и максимальной температуры
-    app.min_input = new Fl_Input(Consts::TEMP_INPUT_X, top + Consts::TEMP_MIN_Y,
-                                 Consts::TEMP_INPUT_W, Consts::TEMP_INPUT_H);
-    app.max_input = new Fl_Input(Consts::TEMP_INPUT_X, top + Consts::TEMP_MAX_Y,
-                                 Consts::TEMP_INPUT_W, Consts::TEMP_INPUT_H);
+    app.min_input =
+        new Fl_Input(Consts::TEMP_INPUT_X, top + Consts::TEMP_MIN_Y, Consts::TEMP_INPUT_W, Consts::TEMP_INPUT_H);
+    app.max_input =
+        new Fl_Input(Consts::TEMP_INPUT_X, top + Consts::TEMP_MAX_Y, Consts::TEMP_INPUT_W, Consts::TEMP_INPUT_H);
     app.min_input->textsize(Consts::TEXT_SIZE);
     app.max_input->textsize(Consts::TEXT_SIZE);
-    app.min_input->deactivate(); // не активны до первого изображения
+    app.min_input->deactivate();  // не активны до первого изображения
     app.max_input->deactivate();
 
     // создание подписи и выбора алгоритма интерполяции
-    makeLabel(Consts::INTERP_LABEL_X, top + Consts::INTERP_LABEL_Y,
-              Consts::INTERP_LABEL_W, Consts::INTERP_LABEL_H,
+    makeLabel(Consts::INTERP_LABEL_X, top + Consts::INTERP_LABEL_Y, Consts::INTERP_LABEL_W, Consts::INTERP_LABEL_H,
               "Алгоритм интерполяции:");
-    app.interpolation = new Fl_Choice(Consts::CHOICE_X, top + Consts::INTERP_CHOICE_Y,
-                                      Consts::CHOICE_W, Consts::CHOICE_H);
+    app.interpolation =
+        new Fl_Choice(Consts::CHOICE_X, top + Consts::INTERP_CHOICE_Y, Consts::CHOICE_W, Consts::CHOICE_H);
     for (const auto& name : Consts::INTERPOLATION_NAMES) {
         app.interpolation->add(name.c_str());
     }
@@ -76,11 +73,9 @@ int main() {
     app.interpolation->textsize(Consts::TEXT_SIZE);
 
     // создание подписи и выбора цветовой палитры
-    makeLabel(Consts::PALETTE_LABEL_X, top + Consts::PALETTE_LABEL_Y,
-              Consts::PALETTE_LABEL_W, Consts::PALETTE_LABEL_H,
+    makeLabel(Consts::PALETTE_LABEL_X, top + Consts::PALETTE_LABEL_Y, Consts::PALETTE_LABEL_W, Consts::PALETTE_LABEL_H,
               "Цветовая палитра:");
-    app.palette = new Fl_Choice(Consts::CHOICE_X, top + Consts::PALETTE_CHOICE_Y,
-                                Consts::CHOICE_W, Consts::CHOICE_H);
+    app.palette = new Fl_Choice(Consts::CHOICE_X, top + Consts::PALETTE_CHOICE_Y, Consts::CHOICE_W, Consts::CHOICE_H);
     for (const auto& name : Consts::PALETTE_NAMES) {
         app.palette->add(name.c_str());
     }
@@ -89,11 +84,10 @@ int main() {
     app.palette->callback(cb_palette_changed);
 
     // создание чекбокса маркеров
-    app.markers = new Fl_Check_Button(
-        Consts::MARKERS_X, top + Consts::MARKERS_Y, Consts::MARKERS_W, Consts::MARKERS_H,
-        "Маркеры максимальной и\nминимальной температуры");
+    app.markers = new Fl_Check_Button(Consts::MARKERS_X, top + Consts::MARKERS_Y, Consts::MARKERS_W, Consts::MARKERS_H,
+                                      "Маркеры максимальной и\nминимальной температуры");
     app.markers->labelsize(Consts::LABEL_SIZE);
-    app.markers->value(0); // чекбокс не выбран
+    app.markers->value(0);  // чекбокс не выбран
     app.markers->callback(cb_markers_changed);
 
     // создание подсказки по температуре в точке
@@ -103,20 +97,18 @@ int main() {
               "(только для BOX/NEAREST)");
 
     // создание поля вывода температуры в точке
-    app.temp_output = new Fl_Output(Consts::PAD, top + Consts::TEMP_OUTPUT_Y,
-                                    Consts::TEMP_OUTPUT_W, Consts::TEMP_OUTPUT_H);
+    app.temp_output =
+        new Fl_Output(Consts::PAD, top + Consts::TEMP_OUTPUT_Y, Consts::TEMP_OUTPUT_W, Consts::TEMP_OUTPUT_H);
     app.temp_output->value("");
     app.temp_output->textsize(Consts::OUTPUT_TEXT_SIZE);
     app.temp_output->textcolor(FL_BLACK);
     app.temp_output->color(FL_WHITE);
     app.temp_output->align(FL_ALIGN_CENTER);
 
-    makeLabel(Consts::CONTRAST_LABEL_X, top + Consts::CONTRAST_LABEL_Y,
-                Consts::CONTRAST_LABEL_W, Consts::CONTRAST_LABEL_H,
-                "Порог HIGH_CONTRAST (0–1):");
-    app.contrast_slider = new Fl_Value_Slider(
-                Consts::CONTRAST_SLIDER_X, top + Consts::CONTRAST_SLIDER_Y,
-                Consts::CONTRAST_SLIDER_W, Consts::CONTRAST_SLIDER_H);
+    makeLabel(Consts::CONTRAST_LABEL_X, top + Consts::CONTRAST_LABEL_Y, Consts::CONTRAST_LABEL_W,
+              Consts::CONTRAST_LABEL_H, "Порог HIGH_CONTRAST (0–1):");
+    app.contrast_slider = new Fl_Value_Slider(Consts::CONTRAST_SLIDER_X, top + Consts::CONTRAST_SLIDER_Y,
+                                              Consts::CONTRAST_SLIDER_W, Consts::CONTRAST_SLIDER_H);
     app.contrast_slider->type(FL_HOR_NICE_SLIDER);
     app.contrast_slider->bounds(Consts::CONTRAST_MIN, Consts::CONTRAST_MAX);
     app.contrast_slider->step(Consts::CONTRAST_STEP);
@@ -128,7 +120,7 @@ int main() {
 
     // создание фона области изображения
     app.canvas_background = new Fl_Box(Consts::LEFT_W, top, Consts::CANVAS_W, Consts::CANVAS_H);
-    app.canvas_background->box(FL_FLAT_BOX); // просто залитый прямоугольник
+    app.canvas_background->box(FL_FLAT_BOX);  // просто залитый прямоугольник
     app.canvas_background->color(FL_WHITE);
 
     // создание области отображения изображения
@@ -136,8 +128,7 @@ int main() {
     app.image_view->callback(cb_point_temperature);
 
     // создание кнопки "Применить"
-    app.apply_button = new Fl_Button(Consts::APPLY_X, Consts::APPLY_Y,
-                                     Consts::APPLY_W, Consts::APPLY_H, "Применить");
+    app.apply_button = new Fl_Button(Consts::APPLY_X, Consts::APPLY_Y, Consts::APPLY_W, Consts::APPLY_H, "Применить");
     app.apply_button->labelsize(Consts::TEXT_SIZE);
     app.apply_button->deactivate();
     app.apply_button->callback(cb_apply);

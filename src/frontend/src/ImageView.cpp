@@ -1,19 +1,21 @@
 #include "ImageView.hpp"
 
-#include "InterpolationBase.hpp"
-#include "consts.hpp"
-
 #include <FL/Fl.H>
 #include <FL/Fl_RGB_Image.H>
 #include <FL/fl_draw.H>
 
 #include <algorithm>
 
+#include "InterpolationBase.hpp"
+#include "consts.hpp"
+
 ImageView::ImageView(int x, int y, int w, int h) : Fl_Widget(x, y, w, h) {
     box(FL_NO_BOX);
 }
 
-void ImageView::setBuffer(const uint8_t* buffer) { buffer_ = buffer; }
+void ImageView::setBuffer(const uint8_t* buffer) {
+    buffer_ = buffer;
+}
 
 float ImageView::temperatureAtCell(const float* temperatures, int cell_x, int cell_y) const {
     const int image_x = cell_x * static_cast<int>(LeoChoo::INTERPOLATION_K);
@@ -49,7 +51,9 @@ void ImageView::setExtremaPositionsFromNearestBuffer(const float* temperatures) 
     }
 }
 
-void ImageView::setMarkersVisible(bool visible) { markers_visible_ = visible; }
+void ImageView::setMarkersVisible(bool visible) {
+    markers_visible_ = visible;
+}
 
 void ImageView::drawCellContour(int cell_x, int cell_y, Fl_Color color) {
     const int scale = static_cast<int>(LeoChoo::INTERPOLATION_K);
@@ -75,22 +79,20 @@ int ImageView::handle(int event) {
 }
 
 void ImageView::draw() {
-    fl_push_clip(x(), y(), w(), h()); // задавание области отсечения
+    fl_push_clip(x(), y(), w(), h());  // задавание области отсечения
     fl_color(FL_WHITE);
     fl_rectf(x(), y(), w(), h());
 
     if (buffer_ && w() > 0 && h() > 0) {
-        Fl_RGB_Image image( // изображение поверх буфера
-            buffer_,
-            static_cast<int>(LeoChoo::INTERPOLATION_WIDTH),
-            static_cast<int>(LeoChoo::INTERPOLATION_HEIGHT),
+        Fl_RGB_Image image(  // изображение поверх буфера
+            buffer_, static_cast<int>(LeoChoo::INTERPOLATION_WIDTH), static_cast<int>(LeoChoo::INTERPOLATION_HEIGHT),
             static_cast<int>(LeoChoo::IMAGE_CHANNELS));
         image.scale(w(), h(), 1, 1);
         image.draw(x(), y());
     }
 
-    if (markers_visible_ && min_cell_x_ >= 0 && min_cell_y_ >= 0 &&
-        max_cell_x_ >= 0 && max_cell_y_ >= 0 && w() > 0 && h() > 0) {
+    if (markers_visible_ && min_cell_x_ >= 0 && min_cell_y_ >= 0 && max_cell_x_ >= 0 && max_cell_y_ >= 0 && w() > 0
+        && h() > 0) {
         if (min_cell_x_ == max_cell_x_ && min_cell_y_ == max_cell_y_) {
             drawCellContour(min_cell_x_, min_cell_y_, fl_rgb_color(255, 0, 255));
         } else {
@@ -101,7 +103,7 @@ void ImageView::draw() {
 
     // делает цвет активным и преобразует rgb компоненты в fl_color
     fl_color(fl_rgb_color(Consts::BORDER_R, Consts::BORDER_G, Consts::BORDER_B));
-    fl_rect(x() + Consts::BORDER_OFFSET, y() + Consts::BORDER_OFFSET,
-            w() - 2 * Consts::BORDER_OFFSET, h() - 2 * Consts::BORDER_OFFSET); // рамка
-    fl_pop_clip(); // возвращение области отсечения к прежней
+    fl_rect(x() + Consts::BORDER_OFFSET, y() + Consts::BORDER_OFFSET, w() - 2 * Consts::BORDER_OFFSET,
+            h() - 2 * Consts::BORDER_OFFSET);  // рамка
+    fl_pop_clip();                             // возвращение области отсечения к прежней
 }

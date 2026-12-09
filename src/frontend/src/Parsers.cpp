@@ -1,10 +1,9 @@
 #include "Parsers.hpp"
 
-#include "consts.hpp"
-
 #include <iomanip>
 #include <sstream>
 
+#include "consts.hpp"
 
 LeoChoo::InterpolationMethods methodFromIndex(int index) {
     switch (index) {

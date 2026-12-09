@@ -1,11 +1,5 @@
 #include "Callbacks.hpp"
 
-#include "AppState.hpp"
-#include "ImageView.hpp"
-#include "Layout.hpp"
-#include "Parsers.hpp"
-#include "consts.hpp"
-
 #include <FL/Fl.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Choice.H>
@@ -16,27 +10,32 @@
 #include <FL/Fl_Window.H>
 #include <FL/fl_ask.H>
 
-#include <cstddef>
 #include <cmath>
+#include <cstddef>
 #include <exception>
 #include <memory>
 #include <string>
 
-namespace { // анонимное пространство имён
+#include "AppState.hpp"
+#include "ImageView.hpp"
+#include "Layout.hpp"
+#include "Parsers.hpp"
+#include "consts.hpp"
+
+namespace {  // анонимное пространство имён
 
 // создание даилогового окна "вопрос + 3 кнопки выбора"
 bool confirmQuit() {
     return fl_choice("Выйти из программы?", "Отмена", "Выйти", nullptr)
-           == Consts::CONFIRM_QUIT_BUTTON; // справа налево
+           == Consts::CONFIRM_QUIT_BUTTON;  // справа налево
 }
 
 void updateContrast() {
     if (!app.contrast_slider) return;
 
-    if (app.image && app.palette &&
-        app.palette->value() == Consts::PALETTE_HIGH_CONTRAST_INDEX) {
-            app.contrast_slider->activate();
-            return;
+    if (app.image && app.palette && app.palette->value() == Consts::PALETTE_HIGH_CONTRAST_INDEX) {
+        app.contrast_slider->activate();
+        return;
     }
     app.contrast_slider->deactivate();
 }
@@ -44,20 +43,20 @@ void updateContrast() {
 void updateMarkerVisibility() {
     if (!app.image_view) return;
 
-    const bool visible = app.image && app.markers && app.markers->value() &&
-                         app.image->getInterpolationMethod() == LeoChoo::InterpolationMethods::NEAREST;
+    const bool visible = app.image && app.markers && app.markers->value()
+                         && app.image->getInterpolationMethod() == LeoChoo::InterpolationMethods::NEAREST;
     app.image_view->setMarkersVisible(visible);
 }
 
-} // namespace
+}  // namespace
 
 // имена колбэков в snake_case (стиле fltk)
 
 void cb_open(Fl_Widget*, void*) {
-    Fl_Native_File_Chooser choice; // чекнуть содержание обёртки
+    Fl_Native_File_Chooser choice;  // чекнуть содержание обёртки
     choice.title("Открыть CSV");
-    choice.type(Fl_Native_File_Chooser::BROWSE_FILE); // выбрать один файл
-    
+    choice.type(Fl_Native_File_Chooser::BROWSE_FILE);  // выбрать один файл
+
     //!choice.filter("CSV files\t*.csv"); //?видны только .csv
     if (!choice.show()) {
         const char* filename = choice.filename();
@@ -72,11 +71,10 @@ void cb_open(Fl_Widget*, void*) {
 
             // запись в image
             image->setInterpolationMethod(methodFromIndex(app.interpolation->value()));
-            image->setPalette(paletteFromIndex(app.palette->value()),
-                            static_cast<float>(app.contrast_slider->value()));
+            image->setPalette(paletteFromIndex(app.palette->value()), static_cast<float>(app.contrast_slider->value()));
             image->render();
 
-            app.image = std::move(image); // замещаем прошлый image
+            app.image = std::move(image);  // замещаем прошлый image
             app.data_min = app.image->getMinTemperature();
             app.data_max = app.image->getMaxTemperature();
 
@@ -108,12 +106,11 @@ void cb_save(Fl_Widget*, void*) {
     Fl_Native_File_Chooser choice;
     choice.title("Сохранить изображение как BMP");
     choice.type(Fl_Native_File_Chooser::BROWSE_SAVE_FILE);
-    choice.options(Fl_Native_File_Chooser::SAVEAS_CONFIRM |
-                   Fl_Native_File_Chooser::USE_FILTER_EXT);
+    choice.options(Fl_Native_File_Chooser::SAVEAS_CONFIRM | Fl_Native_File_Chooser::USE_FILTER_EXT);
     choice.filter("BMP image\t*.bmp");
     choice.preset_file("thermal_image.bmp");
 
-    switch(choice.show()) {
+    switch (choice.show()) {
         case 1:
             return;
         case -1: {
@@ -137,8 +134,8 @@ void cb_save(Fl_Widget*, void*) {
 }
 
 void cb_quit(Fl_Widget*, void*) {
-    if (confirmQuit() && Fl::first_window()) { //указатель на первое видимое окно программы
-        Fl::first_window()->hide(); // скрываем окно
+    if (confirmQuit() && Fl::first_window()) {  //указатель на первое видимое окно программы
+        Fl::first_window()->hide();             // скрываем окно
     }
 }
 
@@ -157,8 +154,8 @@ void cb_fullscreen(Fl_Widget*, void* data) {
 }
 
 void cb_about(Fl_Widget*, void*) {
-    fl_message("Тепловизор 1.0\n\nВизуализация матрицы температур %dx%d.\nFLTK-версия.",
-               Consts::GRID_W, Consts::GRID_H);
+    fl_message("Тепловизор 1.0\n\nВизуализация матрицы температур %dx%d.\nFLTK-версия.", Consts::GRID_W,
+               Consts::GRID_H);
 }
 
 void cb_palette_changed(Fl_Widget*, void*) {
@@ -166,15 +163,14 @@ void cb_palette_changed(Fl_Widget*, void*) {
 }
 
 void cb_contrast_slider(Fl_Widget*, void*) {
-    if (!app.image || !app.image_view || !app.contrast_slider || !app.palette ||
-        app.palette->value() != Consts::PALETTE_HIGH_CONTRAST_INDEX) {
-            return;
+    if (!app.image || !app.image_view || !app.contrast_slider || !app.palette
+        || app.palette->value() != Consts::PALETTE_HIGH_CONTRAST_INDEX) {
+        return;
     }
 
     const float min_value = app.image->getMinTemperature();
     const float max_value = app.image->getMaxTemperature();
-    app.image->setPalette(LeoChoo::PaletteType::HIGH_CONTRAST,
-                          static_cast<float>(app.contrast_slider->value()));
+    app.image->setPalette(LeoChoo::PaletteType::HIGH_CONTRAST, static_cast<float>(app.contrast_slider->value()));
     app.image->render(min_value, max_value);
 
     app.image_view->setBuffer(app.image->getImageBuf());
@@ -184,7 +180,7 @@ void cb_contrast_slider(Fl_Widget*, void*) {
 void cb_point_temperature(Fl_Widget* widget, void*) {
     if (!app.image || !app.temp_output || !widget) return;
 
-    auto* view = static_cast<ImageView*>(widget); // тк нужно обращаться к размерам и положению нашего виджета
+    auto* view = static_cast<ImageView*>(widget);  // тк нужно обращаться к размерам и положению нашего виджета
     if (view->w() <= 0 || view->h() <= 0) return;
 
     // координаты мыши в координатах окна
@@ -195,8 +191,8 @@ void cb_point_temperature(Fl_Widget* widget, void*) {
     // координаты правой и нижней граней рамки
     const int right_border = view->w() - 1 - Consts::BORDER_OFFSET;
     const int bottom_border = view->h() - 1 - Consts::BORDER_OFFSET;
-    if (local_x == Consts::BORDER_OFFSET || local_x == right_border ||
-        local_y == Consts::BORDER_OFFSET || local_y == bottom_border) {
+    if (local_x == Consts::BORDER_OFFSET || local_x == right_border || local_y == Consts::BORDER_OFFSET
+        || local_y == bottom_border) {
         return;
     }
 
@@ -206,10 +202,10 @@ void cb_point_temperature(Fl_Widget* widget, void*) {
     }
 
     // перевод координат виджета в координату пикселя
-    const std::size_t image_x = static_cast<std::size_t>(local_x) * LeoChoo::INTERPOLATION_WIDTH /
-                                static_cast<std::size_t>(view->w());
-    const std::size_t image_y = static_cast<std::size_t>(local_y) * LeoChoo::INTERPOLATION_HEIGHT /
-                                static_cast<std::size_t>(view->h());
+    const std::size_t image_x =
+        static_cast<std::size_t>(local_x) * LeoChoo::INTERPOLATION_WIDTH / static_cast<std::size_t>(view->w());
+    const std::size_t image_y =
+        static_cast<std::size_t>(local_y) * LeoChoo::INTERPOLATION_HEIGHT / static_cast<std::size_t>(view->h());
     const float* temperatures = app.image->getRawBuf();
     if (!temperatures) return;
 
@@ -232,15 +228,14 @@ void cb_apply(Fl_Widget*, void*) {
     const char* min_text = app.min_input->value();
     const char* max_text = app.max_input->value();
 
-    if (min_text) { // не nullptr
+    if (min_text) {  // не nullptr
         try {
             min_value = std::stof(min_text);
-        }
-        catch (const std::exception&) {
+        } catch (const std::exception&) {
             fl_alert("Минимальная температура задана неверно.");
             return;
         }
-        if (!std::isfinite(min_value)) { // штатное поведение для stof, но не для нас
+        if (!std::isfinite(min_value)) {  // штатное поведение для stof, но не для нас
             fl_alert("Минимальная температура задана неверно (должна быть конечной).");
             return;
         }
@@ -249,8 +244,7 @@ void cb_apply(Fl_Widget*, void*) {
     if (max_text) {
         try {
             max_value = std::stof(max_text);
-        }
-        catch (const std::exception&) {
+        } catch (const std::exception&) {
             fl_alert("Максимальная температура задана неверно.");
             return;
         }
@@ -266,8 +260,7 @@ void cb_apply(Fl_Widget*, void*) {
     }
 
     app.image->setInterpolationMethod(methodFromIndex(app.interpolation->value()));
-    app.image->setPalette(paletteFromIndex(app.palette->value()),
-                          static_cast<float>(app.contrast_slider->value()));
+    app.image->setPalette(paletteFromIndex(app.palette->value()), static_cast<float>(app.contrast_slider->value()));
     app.image->render(min_value, max_value);
     updateMarkerVisibility();
 

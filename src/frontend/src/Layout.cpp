@@ -1,16 +1,16 @@
 #include "Layout.hpp"
 
-#include "AppState.hpp"
-#include "ImageView.hpp"
-#include "MainWindow.hpp"
-#include "consts.hpp"
-
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Menu_Bar.H>
 
 #include <algorithm>
 #include <cmath>
+
+#include "AppState.hpp"
+#include "ImageView.hpp"
+#include "MainWindow.hpp"
+#include "consts.hpp"
 
 void layoutWindow() {
     if (!app.window) return;
@@ -26,12 +26,10 @@ void layoutWindow() {
     const int available_w = std::max(1, width - Consts::LEFT_W);
     const int available_h = std::max(1, height - Consts::MENU_H);
 
-    if (app.canvas_background)
-        app.canvas_background->resize(Consts::LEFT_W, Consts::MENU_H, available_w, available_h);
+    if (app.canvas_background) app.canvas_background->resize(Consts::LEFT_W, Consts::MENU_H, available_w, available_h);
 
     const double scale =
-        std::min(available_w / static_cast<double>(Consts::GRID_W),
-                 available_h / static_cast<double>(Consts::GRID_H));
+        std::min(available_w / static_cast<double>(Consts::GRID_W), available_h / static_cast<double>(Consts::GRID_H));
     int view_w = std::max(1, static_cast<int>(std::lround(Consts::GRID_W * scale)));
     int view_h = std::max(1, static_cast<int>(std::lround(Consts::GRID_H * scale)));
     view_w = std::min(view_w, available_w);
