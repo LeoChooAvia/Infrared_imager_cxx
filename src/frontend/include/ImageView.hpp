@@ -11,6 +11,8 @@ public:
 
     void setBuffer(const uint8_t* buffer); //вот тут лежит картинка, запомни адрес
 
+    int handle(int event) override;
+
     void draw() override;
 
 private:

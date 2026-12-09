@@ -97,9 +97,9 @@ int main() {
 
     // создание подсказки по температуре в точке
     makeLabel(Consts::HINT_X, top + Consts::HINT_Y, Consts::HINT_W, Consts::HINT_H,
-              "Температура в указанной точке:\n"
-              "(клик правой кнопкой мыши и применить)\n"
-              "(*работает только в методе BOX)");
+              "Температура в точке:\n"
+              "Правый клик по изображению\n"
+              "(только для BOX/NEAREST)");
 
     // создание поля вывода температуры в точке
     app.temp_output = new Fl_Output(Consts::PAD, top + Consts::TEMP_OUTPUT_Y,
@@ -132,6 +132,7 @@ int main() {
 
     // создание области отображения изображения
     app.image_view = new ImageView(Consts::LEFT_W, top, Consts::CANVAS_W, Consts::CANVAS_H);
+    app.image_view->callback(cb_point_temperature);
 
     // создание кнопки "Применить"
     app.apply_button = new Fl_Button(Consts::APPLY_X, Consts::APPLY_Y,

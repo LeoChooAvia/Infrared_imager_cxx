@@ -11,3 +11,4 @@ void cb_about(Fl_Widget*, void*);    // справка->о программе
 void cb_apply(Fl_Widget*, void*);    // "Применить"
 void cb_palette_changed(Fl_Widget*, void*); // обновляет доступность ползунка
 void cb_contrast_slider(Fl_Widget*, void*); // применение порога контраста в режиме реального времени
+void cb_point_temperature(Fl_Widget*, void*); // температура по правому клику

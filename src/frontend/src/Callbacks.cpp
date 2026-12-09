@@ -16,6 +16,7 @@
 #include <FL/Fl_Window.H>
 #include <FL/fl_ask.H>
 
+#include <cstddef>
 #include <cmath>
 #include <exception>
 #include <memory>
@@ -167,6 +168,42 @@ void cb_contrast_slider(Fl_Widget*, void*) {
 
     app.image_view->setBuffer(app.image->getImageBuf());
     app.image_view->redraw();
+}
+
+void cb_point_temperature(Fl_Widget* widget, void*) {
+    if (!app.image || !app.temp_output || !widget) return;
+
+    auto* view = static_cast<ImageView*>(widget); // тк нужно обращаться к размерам и положению нашего виджета
+    if (view->w() <= 0 || view->h() <= 0) return;
+
+    // координаты мыши в координатах окна
+    const int local_x = Fl::event_x() - view->x();
+    const int local_y = Fl::event_y() - view->y();
+    if (local_x < 0 || local_x >= view->w() || local_y < 0 || local_y >= view->h()) return;
+
+    // координаты правой и нижней граней рамки
+    const int right_border = view->w() - 1 - Consts::BORDER_OFFSET;
+    const int bottom_border = view->h() - 1 - Consts::BORDER_OFFSET;
+    if (local_x == Consts::BORDER_OFFSET || local_x == right_border ||
+        local_y == Consts::BORDER_OFFSET || local_y == bottom_border) {
+        return;
+    }
+
+    if (app.image->getInterpolationMethod() != LeoChoo::InterpolationMethods::NEAREST) {
+        fl_alert("Измерение температуры доступно только в режиме BOX/NEAREST.");
+        return;
+    }
+
+    // перевод координат виджета в координату пикселя
+    const std::size_t image_x = static_cast<std::size_t>(local_x) * LeoChoo::INTERPOLATION_WIDTH /
+                                static_cast<std::size_t>(view->w());
+    const std::size_t image_y = static_cast<std::size_t>(local_y) * LeoChoo::INTERPOLATION_HEIGHT /
+                                static_cast<std::size_t>(view->h());
+    const float* temperatures = app.image->getRawBuf();
+    if (!temperatures) return;
+
+    const float temperature = temperatures[image_y * LeoChoo::INTERPOLATION_WIDTH + image_x];
+    app.temp_output->value(formatTemperature(temperature).c_str());
 }
 
 // кнопка "Применить"
