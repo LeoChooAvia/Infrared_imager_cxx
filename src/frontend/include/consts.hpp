@@ -88,20 +88,20 @@ namespace Consts
     inline constexpr int BORDER_B = 0xC4;    // синий канал рамки
 
     // индексы выбора
-    inline constexpr int INTERP_LINEAR_INDEX = 1;     // linear в списке
-    inline constexpr int INTERP_BILINEAR_INDEX = 2;   // bilinear в списке
-    inline constexpr int INTERP_ANTIALIAS_INDEX = 6;  // antialias в списке
-    inline constexpr int PALETTE_IRON_INDEX = 0;      // iron в списке
-    inline constexpr int CONFIRM_QUIT_BUTTON = 1;     // кнопка "Выйти"
+    inline constexpr int INTERP_BOX_INDEX = 0;                 // BOX (NEAREST) в списке
+    inline constexpr int INTERP_BILINEAR_INDEX = 1;            // BILINEAR в списке
+    inline constexpr int PALETTE_IRON_INDEX = 0;               // IRON в списке
+    inline constexpr int PALETTE_BLACK_AND_WHITE_INDEX = 1;    // BLACK AND WHITE в списке
+    inline constexpr int PALETTE_HIGH_CONTRAST_INDEX = 2;      // HIGH_CONTRAST в списке
+    inline constexpr int CONFIRM_QUIT_BUTTON = 1;              // кнопка "Выйти"
 
     // названия алгоритмов интерполяции
-    inline const std::array<std::string, 9> INTERPOLATION_NAMES = {
-        "BOX", "LINEAR", "BILINEAR", "CUBIC", "BICUBIC",
-        "LANCZOS", "ANTIALIAS", "NEAREST", "HAMMING"
+    inline const std::array<std::string, 2> INTERPOLATION_NAMES = {
+        "BOX", "BILINEAR"
     };
 
     // названия цветовых палитр
-    inline const std::array<std::string, 2> PALETTE_NAMES = {
-        "IRON", "BLACK AND WHITE"
+    inline const std::array<std::string, 3> PALETTE_NAMES = {
+        "IRON", "BLACK AND WHITE", "HIGH_CONTRAST"
     };
 } // namespace Consts
