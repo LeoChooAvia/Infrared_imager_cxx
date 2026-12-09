@@ -1,8 +1,8 @@
 #pragma once
 
-#include "ThermalImage.hpp"
-
 #include <memory>
+
+#include "ThermalImage.hpp"
 
 class MainWindow;
 class ImageView;

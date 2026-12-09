@@ -94,6 +94,7 @@ int main() {
         "Маркеры максимальной и\nминимальной температуры");
     app.markers->labelsize(Consts::LABEL_SIZE);
     app.markers->value(0); // чекбокс не выбран
+    app.markers->callback(cb_markers_changed);
 
     // создание подсказки по температуре в точке
     makeLabel(Consts::HINT_X, top + Consts::HINT_Y, Consts::HINT_W, Consts::HINT_H,

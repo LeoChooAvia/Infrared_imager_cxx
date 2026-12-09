@@ -1,9 +1,9 @@
 #pragma once
 
+#include <string>
+
 #include "ColorPalette.hpp"
 #include "InterpolationBase.hpp"
-
-#include <string>
 
 // перевод индексов списков в значения бэкенда
 LeoChoo::InterpolationMethods methodFromIndex(int index);

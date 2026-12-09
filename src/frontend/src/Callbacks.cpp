@@ -41,6 +41,14 @@ void updateContrast() {
     app.contrast_slider->deactivate();
 }
 
+void updateMarkerVisibility() {
+    if (!app.image_view) return;
+
+    const bool visible = app.image && app.markers && app.markers->value() &&
+                         app.image->getInterpolationMethod() == LeoChoo::InterpolationMethods::NEAREST;
+    app.image_view->setMarkersVisible(visible);
+}
+
 } // namespace
 
 // имена колбэков в snake_case (стиле fltk)
@@ -59,6 +67,8 @@ void cb_open(Fl_Widget*, void*) {
 
         try {
             auto image = std::make_unique<LeoChoo::ThermalImage>(filename);
+            // конструктор уже выполнил начальную отрисовку методом ближайшего соседа
+            app.image_view->setExtremaPositionsFromNearestBuffer(image->getRawBuf());
 
             // запись в image
             image->setInterpolationMethod(methodFromIndex(app.interpolation->value()));
@@ -71,6 +81,7 @@ void cb_open(Fl_Widget*, void*) {
             app.data_max = app.image->getMaxTemperature();
 
             app.image_view->setBuffer(app.image->getImageBuf());
+            updateMarkerVisibility();
 
             app.min_input->value(formatTemperature(app.data_min).c_str());
             app.max_input->value(formatTemperature(app.data_max).c_str());
@@ -206,6 +217,11 @@ void cb_point_temperature(Fl_Widget* widget, void*) {
     app.temp_output->value(formatTemperature(temperature).c_str());
 }
 
+void cb_markers_changed(Fl_Widget*, void*) {
+    updateMarkerVisibility();
+    if (app.image_view) app.image_view->redraw();
+}
+
 // кнопка "Применить"
 void cb_apply(Fl_Widget*, void*) {
     if (!app.image) return;
@@ -253,6 +269,7 @@ void cb_apply(Fl_Widget*, void*) {
     app.image->setPalette(paletteFromIndex(app.palette->value()),
                           static_cast<float>(app.contrast_slider->value()));
     app.image->render(min_value, max_value);
+    updateMarkerVisibility();
 
     app.image_view->setBuffer(app.image->getImageBuf());
     app.temp_output->value("");
